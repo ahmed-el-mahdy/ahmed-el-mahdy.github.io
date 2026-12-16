@@ -1,0 +1,365 @@
+import { Award, Briefcase, Camera, CheckCircle2, ExternalLink, MapPin, Quote } from 'lucide-react';
+import { CREDENTIALS, EXPERIENCE, HYUNDAI_JOURNEY, PEER_ENDORSEMENTS, PROFILE, STACK_GROUPS } from '../data/profileData';
+import { CareerEvolutionInfographic } from './PortfolioInfographics';
+
+function HyundaiAutoEverLogo() {
+  return (
+    <div className="inline-flex items-center gap-2.5 border border-sky-400/40 bg-[#071426]/90 px-3 py-1.5 backdrop-blur">
+      <svg viewBox="0 0 64 34" className="h-5 w-9 shrink-0" aria-hidden="true">
+        <ellipse cx="32" cy="17" rx="30" ry="14.5" fill="none" stroke="#e2e8f0" strokeWidth="2.6" />
+        <path
+          d="M17 26 L23.5 8 L28 8 L25.2 16.5 L38.8 14.5 L41.5 8 L46 8 L39.5 26 L35 26 L37.6 18.2 L24 20.2 L21.5 26 Z"
+          fill="#e2e8f0"
+        />
+      </svg>
+      <div className="leading-none">
+        <div className="font-mono text-[11px] font-bold tracking-[0.16em] text-white">HYUNDAI</div>
+        <div className="font-mono text-[9px] tracking-[0.14em] text-sky-300">AUTOEVER EUROPE</div>
+      </div>
+    </div>
+  );
+}
+
+export function ExperienceAndCredentials() {
+  return (
+    <>
+      {/* Operating History / Experience */}
+      <section id="experience" className="border-t border-slate-800/80 bg-[#05080d] py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="border-b border-slate-800/80 pb-8">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#26d7c2]">
+              <Briefcase className="h-3.5 w-3.5" />
+              <span>OPERATING HISTORY // 5+ YEARS CLOUD &amp; DEVOPS · 7+ YEARS TOTAL IT</span>
+            </div>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Production Experience &amp; Platform Ownership
+            </h2>
+          </div>
+
+          <CareerEvolutionInfographic />
+
+          {/* New Enterprise Chapter Showcase: Joining Hyundai AutoEver Europe GmbH (Germany) */}
+          <div className="carbon-panel mt-10 grid items-stretch overflow-hidden border-sky-400/40 lg:grid-cols-12">
+            <div className="relative overflow-hidden border-b border-slate-800 bg-[#05080d] lg:col-span-6 lg:border-b-0 lg:border-r">
+              <img
+                src={HYUNDAI_JOURNEY.image}
+                alt="Ahmed Elmahdy joining Hyundai AutoEver Europe GmbH in Germany"
+                loading="lazy"
+                decoding="async"
+                className="h-full min-h-[260px] w-full object-cover object-center"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/85 via-transparent to-transparent" />
+              <div className="absolute left-4 top-4">
+                <HyundaiAutoEverLogo />
+              </div>
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[10px] text-sky-200">
+                <span className="inline-flex items-center gap-1.5 border border-sky-400/40 bg-[#05080d]/85 px-2.5 py-1 backdrop-blur">
+                  <MapPin className="h-3 w-3 text-[#26d7c2]" />
+                  {HYUNDAI_JOURNEY.location}
+                </span>
+                <span className="border border-emerald-400/40 bg-emerald-500/15 px-2 py-1 text-emerald-300 backdrop-blur">
+                  ACTIVE JOURNEY
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-center space-y-4 p-6 sm:p-8 lg:col-span-6">
+              <div className="inline-flex w-fit items-center gap-2 border border-[#26d7c2]/40 bg-[#26d7c2]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#26d7c2]">
+                {HYUNDAI_JOURNEY.badge}
+              </div>
+              <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                {HYUNDAI_JOURNEY.headline}
+              </h3>
+              <div className="font-mono text-xs font-semibold text-sky-300">
+                {HYUNDAI_JOURNEY.role} · {HYUNDAI_JOURNEY.period}
+              </div>
+              <p className="text-sm leading-relaxed text-slate-300">{HYUNDAI_JOURNEY.summary}</p>
+              <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px] text-slate-200">
+                {['Global Automotive Enterprise', 'Germany · EU', 'Cloud & Kubernetes Platform', 'DevSecOps & IaC'].map((tag) => (
+                  <span key={tag} className="border border-slate-700 bg-[#05080d] px-2.5 py-1">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 space-y-6">
+            {EXPERIENCE.map((exp) => (
+              <div
+                key={`${exp.company}-${exp.period}`}
+                className={`carbon-panel p-6 sm:p-8 ${exp.featured ? 'border-[#26d7c2]/40' : ''}`}
+              >
+                <div className="flex flex-col justify-between gap-3 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-3.5">
+                    {exp.logos && exp.logos.length > 0 && (
+                      <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+                        {exp.logos.map((logo) => (
+                          <div
+                            key={logo.src}
+                            className={`flex h-11 items-center justify-center border border-slate-700/90 ${
+                              logo.lightBg ? 'bg-white p-0.5' : 'bg-[#05080d] px-2 py-1.5'
+                            } ${logo.wide ? 'min-w-[60px] max-w-[84px]' : 'w-11'}`}
+                          >
+                            <img
+                              src={logo.src}
+                              alt={logo.alt}
+                              loading="lazy"
+                              className={logo.lightBg ? 'h-full w-full object-contain' : 'max-h-7 w-auto max-w-full object-contain'}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="text-xl font-bold text-white">{exp.role}</h3>
+                      <div className="mt-0.5 text-sm font-medium text-[#26d7c2]">{exp.company}</div>
+                    </div>
+                  </div>
+                  <div className="text-left font-mono text-xs text-slate-400 sm:text-right">
+                    <div className="text-slate-200">{exp.period}</div>
+                    <div>{exp.location}</div>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-slate-300">{exp.summary}</p>
+
+                <ul className="mt-4 space-y-2.5">
+                  {exp.bullets.map((b) => (
+                    <li key={b} className="flex items-start gap-2.5 text-sm text-slate-200">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#26d7c2]" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {exp.tags.map((tag) => (
+                    <span key={tag} className="border border-slate-800 bg-[#05080d] px-2.5 py-1 font-mono text-[11px] text-slate-300">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stack Responsibility Matrix */}
+      <section id="stack" className="border-t border-slate-800/80 bg-[#070b12] py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="border-b border-slate-800/80 pb-8">
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#26d7c2]">
+              TECHNICAL STACK // TOOLS MAPPED TO PRODUCTION RESPONSIBILITY
+            </div>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Cloud, Kubernetes, Security &amp; Observability Matrix
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {STACK_GROUPS.map((group) => (
+              <div key={group.title} className="carbon-panel p-6">
+                <h3 className="font-mono text-xs uppercase tracking-widest text-[#26d7c2]">{group.title}</h3>
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {group.items.map((tool) => (
+                    <div
+                      key={tool.name}
+                      className="carbon-tile flex items-center gap-2.5 border border-slate-800/90 bg-[#05080d]/90 px-3 py-2.5"
+                    >
+                      <img src={tool.icon} alt={tool.name} className="h-5 w-5 shrink-0 object-contain" loading="lazy" />
+                      <span className="truncate font-mono text-xs text-slate-200">{tool.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Verified Credentials & Peer Endorsements */}
+          <div className="mt-16 border-t border-slate-800/80 pt-16">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#26d7c2]">
+                  <Award className="h-3.5 w-3.5" />
+                  <span>VERIFIED CREDENTIALS &amp; PEER ENDORSEMENTS</span>
+                </div>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+                  Industry Certifications &amp; Leadership Recommendations
+                </h2>
+              </div>
+              <a
+                href={PROFILE.credlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[#26d7c2] hover:underline"
+              >
+                <span>Verify on Credly</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {CREDENTIALS.map((cred) => (
+                <a
+                  key={cred.title}
+                  href={cred.verifyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="carbon-panel group flex flex-col justify-between p-5 transition hover:border-[#26d7c2]/60"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      {cred.badge && (
+                        <img src={cred.badge} alt={cred.title} className="h-12 w-12 object-contain" loading="lazy" />
+                      )}
+                      <span
+                        className={`border px-2 py-0.5 font-mono text-[10px] uppercase ${
+                          cred.type === 'Certified'
+                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                            : 'border-sky-500/40 bg-sky-500/10 text-sky-300'
+                        }`}
+                      >
+                        {cred.type}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-sm font-semibold text-white group-hover:text-[#26d7c2]">{cred.title}</h3>
+                    <div className="mt-1 text-xs text-slate-400">{cred.issuer}</div>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-3 font-mono text-[10px] text-slate-400">
+                    <span>{cred.date}</span>
+                    <ExternalLink className="h-3 w-3 text-slate-500 group-hover:text-[#26d7c2]" />
+                  </div>
+                </a>
+              ))}
+            </div>
+
+            {/* Authentic Unedited Real Photography Strip (Zero AI Modification) */}
+            <div className="mt-12 border-t border-slate-800/80 pt-10">
+              <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                <div>
+                  <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-300">
+                    <Camera className="h-3.5 w-3.5" />
+                    <span>AUTHENTIC FIELD &amp; SPEAKING MOMENTS // 100% REAL PHOTOGRAPHY</span>
+                  </div>
+                  <h3 className="mt-1 text-2xl font-bold text-white">
+                    MCIT / DEPI Presentations, Honors &amp; Live Engineering Sessions
+                  </h3>
+                </div>
+                <span className="font-mono text-[10.5px] text-slate-400">UNEDITED ORIGINALS · ZERO AI MODIFICATION</span>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-3">
+                {[
+                  {
+                    src: '/assets/real/ahmed-mcit-keynote.webp?v=2',
+                    alt: 'Ahmed Elmahdy speaking live at MCIT Digital Egypt Pioneers Initiative podium',
+                    tag: 'KEYNOTE & PRESENTATION',
+                    title: 'MCIT / DEPI Technical Showcase',
+                    caption: 'Speaking live on cloud & DevOps architecture at the Ministry of Communications (Creativa / DEPI).',
+                    pos: 'object-[50%_20%]'
+                  },
+                  {
+                    src: '/assets/real/ahmed-engineering-session.webp',
+                    alt: 'Ahmed Elmahdy during a live engineering and cloud architecture review session',
+                    tag: 'LIVE PLATFORM DELIVERY',
+                    title: 'Production Architecture & Review',
+                    caption: 'Hands-on Kubernetes, Terraform IaC, and multi-environment cloud engineering operations.',
+                    pos: 'object-[50%_22%]'
+                  },
+                  {
+                    src: '/assets/real/ahmed-mcit-certificate.webp',
+                    alt: 'Ahmed Elmahdy receiving official MCIT DEPI DevOps certification',
+                    tag: 'OFFICIAL RECOGNITION',
+                    title: 'DEPI / MCIT DevOps Honors',
+                    caption: 'Official DevOps Engineer & Team Leader recognition under the Ministry of Communications (MCIT).',
+                    pos: 'object-[50%_15%]'
+                  }
+                ].map((photo) => (
+                  <div key={photo.src} className="carbon-panel group overflow-hidden">
+                    <div className="relative overflow-hidden border-b border-slate-800 bg-[#05080d]">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className={`aspect-[16/10] w-full object-cover ${photo.pos} transition duration-500 group-hover:scale-[1.03]`}
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/80 via-transparent to-transparent" />
+                      <span className="absolute bottom-2.5 left-3 border border-emerald-400/45 bg-[#05080d]/85 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-emerald-300 backdrop-blur">
+                        {photo.tag}
+                      </span>
+                    </div>
+                    <div className="p-4">
+                      <h4 className="text-sm font-bold text-white">{photo.title}</h4>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-300">{photo.caption}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Verified Verbatim LinkedIn Recommendations */}
+            <div className="mt-12 border-t border-slate-800/80 pt-10">
+              <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                  <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300">
+                    <Quote className="h-3.5 w-3.5" />
+                    <span>VERBATIM LINKEDIN RECOMMENDATIONS // 7 RECEIVED</span>
+                  </div>
+                  <h3 className="mt-1 text-2xl font-bold text-white">
+                    What CEOs, Enterprise Architects &amp; Engineering Leaders Say
+                  </h3>
+                </div>
+                <a
+                  href={`${PROFILE.linkedinUrl}details/recommendations/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-[#26d7c2] hover:underline"
+                >
+                  <span>Verify all 7 on LinkedIn</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {PEER_ENDORSEMENTS.map((rec, idx) => (
+                  <a
+                    key={rec.name}
+                    href={rec.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`carbon-panel group flex flex-col justify-between p-5 transition hover:border-[#26d7c2]/60 ${
+                      idx === 0 ? 'md:col-span-2 lg:col-span-1 border-amber-400/35' : ''
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="border border-[#26d7c2]/35 bg-[#26d7c2]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-[#26d7c2]">
+                          {rec.highlightTag}
+                        </span>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-500 transition group-hover:text-[#26d7c2]" />
+                      </div>
+                      <blockquote className="mt-3 text-xs leading-relaxed text-slate-200 sm:text-[13px]">
+                        &ldquo;{rec.quote}&rdquo;
+                      </blockquote>
+                    </div>
+
+                    <div className="mt-4 border-t border-slate-800/80 pt-3">
+                      <div className="text-sm font-semibold text-white group-hover:text-[#26d7c2]">{rec.name}</div>
+                      <div className="mt-0.5 text-[11px] text-sky-300">{rec.role}</div>
+                      <div className="mt-1 font-mono text-[10px] text-slate-400">
+                        {rec.relationship} · {rec.date}
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
