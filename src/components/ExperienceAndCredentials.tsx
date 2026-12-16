@@ -346,11 +346,24 @@ export function ExperienceAndCredentials() {
                       </blockquote>
                     </div>
 
-                    <div className="mt-4 border-t border-slate-800/80 pt-3">
-                      <div className="text-sm font-semibold text-white group-hover:text-[#26d7c2]">{rec.name}</div>
-                      <div className="mt-0.5 text-[11px] text-sky-300">{rec.role}</div>
-                      <div className="mt-1 font-mono text-[10px] text-slate-400">
-                        {rec.relationship} · {rec.date}
+                    <div className="mt-4 flex items-center gap-3 border-t border-slate-800/80 pt-3">
+                      {rec.avatar && (
+                        <img
+                          src={rec.avatar}
+                          alt={rec.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-[#26d7c2]/45 transition group-hover:ring-[#26d7c2]"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-white group-hover:text-[#26d7c2]">
+                          {rec.name}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-sky-300">{rec.role}</div>
+                        <div className="mt-1 font-mono text-[10px] text-slate-400">
+                          {rec.relationship} · {rec.date}
+                        </div>
                       </div>
                     </div>
                   </a>

@@ -844,6 +844,7 @@ export interface EndorsementItem {
   quote: string;
   linkedinUrl: string;
   highlightTag: string;
+  avatar?: string;
 }
 
 export const PEER_ENDORSEMENTS: EndorsementItem[] = [
@@ -854,6 +855,7 @@ export const PEER_ENDORSEMENTS: EndorsementItem[] = [
     date: 'April 21, 2026',
     highlightTag: 'CEO ENDORSEMENT · ACTIONAI',
     linkedinUrl: 'https://www.linkedin.com/in/miriam-haart/',
+    avatar: '/assets/recommenders/miriam.webp',
     quote:
       'Ahmed is a strong Cloud & DevOps Engineer who contributed with professionalism, ownership, and a very positive attitude during a challenging period for the company. He supported Azure/Terraform infrastructure work, CI/CD improvements, microservice onboarding, and technical documentation with reliability and maturity.'
   },
@@ -864,6 +866,7 @@ export const PEER_ENDORSEMENTS: EndorsementItem[] = [
     date: 'October 21, 2026',
     highlightTag: 'SOLUTION ARCHITECT · MOSADAD',
     linkedinUrl: 'https://www.linkedin.com/in/osos85/',
+    avatar: '/assets/recommenders/osama.webp',
     quote:
       'He has strong technical expertise in cloud infrastructure, CI/CD pipelines, deployment automation, and system reliability. He demonstrates a high level of ownership, a proactive approach to problem-solving, and collaborates effectively with developers and stakeholders to ensure smooth delivery.'
   },
@@ -874,6 +877,7 @@ export const PEER_ENDORSEMENTS: EndorsementItem[] = [
     date: 'June 25, 2026',
     highlightTag: 'DIRECT MANAGER · AZURE PLATFORM',
     linkedinUrl: 'https://www.linkedin.com/in/chetan-argekar-88bb2514/',
+    avatar: '/assets/recommenders/chetan.webp',
     quote:
       'He consistently demonstrates strong expertise in Azure Cloud, GitHub, GitHub Actions, and AKS while contributing to CI/CD automation and platform operations. He takes ownership of his work, learns quickly, and collaborates effectively across teams.'
   },
@@ -884,6 +888,7 @@ export const PEER_ENDORSEMENTS: EndorsementItem[] = [
     date: 'December 28, 2018',
     highlightTag: 'CLOUD ARCHITECT · ITI TRAINER',
     linkedinUrl: 'https://www.linkedin.com/in/ayman-mahmoud/',
+    avatar: '/assets/recommenders/ayman.webp',
     quote:
       'Ahmed is hardworking and ambitious person, he attended a training with me and proved a very good experience in networking and system administration. I am sure he has an excellent career ahead.'
   },
@@ -894,6 +899,7 @@ export const PEER_ENDORSEMENTS: EndorsementItem[] = [
     date: 'June 5, 2025',
     highlightTag: 'ENGINEERING TEAMMATE',
     linkedinUrl: 'https://www.linkedin.com/in/michael-haleem/',
+    avatar: '/assets/recommenders/michael.webp',
     quote:
       'Ahmed delivers results with impressive clarity and accessibility. He naturally guides collaboration toward shared goals while ensuring all voices are heard. Dedicated to continuous improvement, I highly recommend him for any DevOps or systems role.'
   }
