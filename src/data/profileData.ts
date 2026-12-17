@@ -2,15 +2,34 @@
 export const SHOW_INCOMING_GERMANY_ROLE = true;
 
 export const HYUNDAI_JOURNEY = {
-  badge: 'NEW ENTERPRISE CHAPTER // DECEMBER 2026',
-  headline: 'Joining Hyundai AutoEver Europe GmbH — Germany',
-  role: 'Platform & DevOps Engineer (Level 2)',
+  badge: 'NEW ENTERPRISE CHAPTER // DECEMBER 2026 · OFFICIAL ONBOARDING',
+  headline: 'Hyundai AutoEver Europe GmbH — Germany',
+  role: 'Platform / DevOps Engineer · DevOps Consultant',
+  employmentType: 'Full-time · On-site',
   company: 'Hyundai AutoEver Europe GmbH',
-  location: 'Offenbach / Frankfurt, Germany',
+  companyUrl: 'https://www.linkedin.com/company/hyundai-autoever-europe-gmbh/',
+  location: 'Offenbach / Frankfurt, Germany · On-site',
   period: 'Dec 2026 – Present',
-  image: '/scenes/hyundai-autoever-entrance.webp',
+  image: '/assets/real/ahmed-hyundai-welcome.webp',
+  platforms: ['Hyundai Platform', 'Genesis Platform'],
+  stackHighlights: [
+    'Adobe Experience Manager (AEM)',
+    'Enterprise CDN',
+    'Hybrid Cloud',
+    'CI/CD & DevSecOps',
+    'Hyundai Motor Group IT',
+    'Germany · On-site'
+  ],
   summary:
-    'Embarking on a new European enterprise cloud & DevOps journey at Hyundai AutoEver Europe GmbH in Germany — bringing 5+ years of multi-cloud Azure/AWS, Kubernetes, Terraform IaC, and DevSecOps platform engineering into a global automotive-technology leader.'
+    'Joined Hyundai AutoEver Europe GmbH in Germany as a Platform / DevOps Engineer (DevOps Consultant) operating and scaling enterprise automotive digital platforms for Hyundai and Genesis — spanning Adobe Experience Manager (AEM), enterprise CDN edge delivery, Hybrid Cloud infrastructure, and CI/CD pipelines with embedded DevSecOps across the Hyundai Motor Group ecosystem.',
+  welcomePost: {
+    author: 'Hyundai AutoEver Europe GmbH',
+    quote:
+      'A warm welcome to our new colleague, Ahmed! 🎉 We’re happy to have you on board and wish you all the best in your new role!',
+    hashtags: ['#welcometotheteam', '#HAEE', '#hyundai', '#onboarding', '#newcolleagues', '#growingteam'],
+    postUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7539294675271208961/',
+    announcementUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7539304592526852096/'
+  }
 };
 
 export const PROFILE = {
@@ -644,14 +663,16 @@ export const CREDENTIALS: CredentialItem[] = [
 
 export const STACK_GROUPS = [
   {
-    title: 'Cloud & Infrastructure as Code',
+    title: 'Hybrid Cloud, Edge & IaC',
     items: [
       { name: 'Microsoft Azure', icon: '/assets/icons/azure.svg' },
       { name: 'AWS (SAA)', icon: '/assets/icons/aws.svg' },
       { name: 'Terraform (IaC)', icon: '/assets/icons/terraform.svg' },
       { name: 'CloudFormation', icon: '/assets/icons/cloudformation.svg' },
       { name: 'Azure APIM', icon: '/assets/icons/azure-api-management.svg' },
-      { name: 'Azure ACR', icon: '/assets/icons/azure-container-registry.svg' }
+      { name: 'Azure ACR', icon: '/assets/icons/azure-container-registry.svg' },
+      { name: 'Adobe AEM', icon: '/assets/icons/adobe-aem.svg' },
+      { name: 'Enterprise CDN', icon: '/assets/icons/cdn.svg' }
     ]
   },
   {
@@ -965,9 +986,9 @@ export const AI_TWIN_KB: TwinQA[] = [
   {
     id: 'certs-hire',
     question: 'What is Ahmed’s current role, certifications, and experience level?',
-    keywords: ['hyundai', 'autoever', 'germany', 'frankfurt', 'cert', 'aws', 'cka', 'az-104', 'hire', 'contact', 'experience', 'years', 'cv'],
+    keywords: ['hyundai', 'genesis', 'aem', 'adobe', 'cdn', 'hybrid', 'autoever', 'germany', 'frankfurt', 'cert', 'aws', 'cka', 'az-104', 'hire', 'contact', 'experience', 'years', 'cv'],
     answer:
-      'Ahmed joined Hyundai AutoEver Europe GmbH in Germany (Frankfurt/Offenbach) in December 2026 as a Platform & DevOps Engineer (Level 2). He brings 5+ years of Cloud/DevOps experience (7+ years total IT), backed by AWS Certified Solutions Architect – Associate (valid to Sep 2028), AWS Certified Cloud Practitioner, Microsoft SC-300, McKinsey Forward, Udacity Advanced Cloud DevOps Nanodegree, and completed CKA & AZ-104 exam tracks (80% & 95% mock scores). Reach him at a.elmahdy.mail@gmail.com or linkedin.com/in/ahmed-el-mahdy-007.',
-    evidenceRef: 'Verified via Hyundai AutoEver Europe onboarding, Credly, Microsoft Learn & LinkedIn (7 recommendations)'
+      'Ahmed joined Hyundai AutoEver Europe GmbH in Germany (Offenbach/Frankfurt, On-site) in December 2026 as a Platform / DevOps Engineer (DevOps Consultant), contributing to the Hyundai and Genesis enterprise digital platforms across Adobe Experience Manager (AEM), enterprise CDN, Hybrid Cloud, and CI/CD with DevSecOps — officially welcomed on LinkedIn by Hyundai AutoEver Europe GmbH. He brings 5+ years of Cloud/DevOps experience (7+ years total IT), backed by AWS Certified Solutions Architect – Associate (valid to Sep 2028), AWS Certified Cloud Practitioner, Microsoft SC-300, McKinsey Forward, Udacity Advanced Cloud DevOps Nanodegree, and completed CKA & AZ-104 exam tracks (80% & 95% mock scores). Reach him at a.elmahdy.mail@gmail.com or linkedin.com/in/ahmed-el-mahdy-007.',
+    evidenceRef: 'Verified via Hyundai AutoEver Europe GmbH LinkedIn Welcome Post, Credly, Microsoft Learn & LinkedIn'
   }
 ];

@@ -11,6 +11,14 @@ const GALLERY_AUTO_MS = 2500;
 
 const AUTHENTIC_GALLERY = [
   {
+    src: '/assets/real/ahmed-hyundai-welcome.webp',
+    alt: 'Ahmed Elmahdy welcomed on-site at Hyundai AutoEver Europe GmbH in Germany beside the official Hyundai AutoEver banner',
+    tag: 'OFFICIAL ONBOARDING · GERMANY',
+    title: 'Hyundai AutoEver Europe GmbH Welcome',
+    caption: 'Official onboarding welcome at Hyundai AutoEver Europe GmbH in Germany, engineering Hyundai & Genesis platforms across Adobe AEM, CDN, Hybrid Cloud, and DevSecOps CI/CD.',
+    pos: 'object-[50%_22%]'
+  },
+  {
     src: '/assets/real/ahmed-mcit-keynote.webp?v=2',
     alt: 'Ahmed Elmahdy speaking to the audience at MCIT Digital Egypt Pioneers Initiative podium',
     tag: 'AUDIENCE KEYNOTE',
@@ -117,30 +125,30 @@ export function ExperienceAndCredentials() {
 
           {/* New Enterprise Chapter Showcase: Joining Hyundai AutoEver Europe GmbH (Germany) */}
           <div className="carbon-panel mt-10 grid items-stretch overflow-hidden border-sky-400/40 lg:grid-cols-12">
-            <div className="relative overflow-hidden border-b border-slate-800 bg-[#05080d] lg:col-span-6 lg:border-b-0 lg:border-r">
+            <div className="relative overflow-hidden border-b border-slate-800 bg-[#05080d] lg:col-span-5 lg:border-b-0 lg:border-r">
               <img
                 src={HYUNDAI_JOURNEY.image}
-                alt="Ahmed Elmahdy joining Hyundai AutoEver Europe GmbH in Germany"
+                alt="Ahmed Elmahdy welcomed at Hyundai AutoEver Europe GmbH in Germany"
                 loading="lazy"
                 decoding="async"
-                className="h-full min-h-[260px] w-full object-cover object-center"
+                className="aspect-[4/5] w-full object-cover object-[50%_18%] sm:aspect-[16/12] lg:aspect-auto lg:h-full lg:min-h-[420px]"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/85 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/90 via-transparent to-transparent" />
               <div className="absolute left-4 top-4">
                 <HyundaiAutoEverLogo />
               </div>
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[10px] text-sky-200">
+              <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-sky-200">
                 <span className="inline-flex items-center gap-1.5 border border-sky-400/40 bg-[#05080d]/85 px-2.5 py-1 backdrop-blur">
                   <MapPin className="h-3 w-3 text-[#26d7c2]" />
                   {HYUNDAI_JOURNEY.location}
                 </span>
                 <span className="border border-emerald-400/40 bg-emerald-500/15 px-2 py-1 text-emerald-300 backdrop-blur">
-                  ACTIVE JOURNEY
+                  OFFICIAL ONBOARDING
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-col justify-center space-y-4 p-6 sm:p-8 lg:col-span-6">
+            <div className="flex flex-col justify-center space-y-4 p-6 sm:p-8 lg:col-span-7">
               <div className="inline-flex w-fit items-center gap-2 border border-[#26d7c2]/40 bg-[#26d7c2]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#26d7c2]">
                 {HYUNDAI_JOURNEY.badge}
               </div>
@@ -148,15 +156,68 @@ export function ExperienceAndCredentials() {
                 {HYUNDAI_JOURNEY.headline}
               </h3>
               <div className="font-mono text-xs font-semibold text-sky-300">
-                {HYUNDAI_JOURNEY.role} · {HYUNDAI_JOURNEY.period}
+                {HYUNDAI_JOURNEY.role} · {HYUNDAI_JOURNEY.employmentType} · {HYUNDAI_JOURNEY.period}
               </div>
               <p className="text-sm leading-relaxed text-slate-300">{HYUNDAI_JOURNEY.summary}</p>
-              <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px] text-slate-200">
-                {['Global Automotive Enterprise', 'Germany · EU', 'Cloud & Kubernetes Platform', 'DevSecOps & IaC'].map((tag) => (
-                  <span key={tag} className="border border-slate-700 bg-[#05080d] px-2.5 py-1">
+
+              <div className="flex flex-wrap gap-2 pt-0.5 font-mono text-[11px]">
+                {HYUNDAI_JOURNEY.platforms.map((platform) => (
+                  <span
+                    key={platform}
+                    className="border border-[#26d7c2]/50 bg-[#26d7c2]/10 px-2.5 py-1 font-semibold text-[#26d7c2]"
+                  >
+                    {platform}
+                  </span>
+                ))}
+                {HYUNDAI_JOURNEY.stackHighlights.map((tag) => (
+                  <span key={tag} className="border border-slate-700 bg-[#05080d] px-2.5 py-1 text-slate-200">
                     {tag}
                   </span>
                 ))}
+              </div>
+
+              {/* Embedded Official Hyundai AutoEver Europe LinkedIn Welcome Card */}
+              <div className="border border-sky-400/35 bg-[#05080d]/90 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-2.5">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                    <span>{HYUNDAI_JOURNEY.welcomePost.author}</span>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-sky-400" aria-label="Verified company page" />
+                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-sky-300">
+                    OFFICIAL LINKEDIN WELCOME
+                  </span>
+                </div>
+                <div className="mt-3 flex items-start gap-2.5">
+                  <Quote className="mt-0.5 h-4 w-4 shrink-0 text-[#26d7c2]" />
+                  <p className="text-sm leading-relaxed text-slate-200">
+                    “{HYUNDAI_JOURNEY.welcomePost.quote}”
+                  </p>
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-400">
+                  {HYUNDAI_JOURNEY.welcomePost.hashtags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={HYUNDAI_JOURNEY.welcomePost.postUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-[#26d7c2] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#05080d] transition hover:bg-[#5ce5d5]"
+                  >
+                    <span>View Official Hyundai Welcome Post</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href={HYUNDAI_JOURNEY.welcomePost.announcementUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-[11px] text-slate-200 transition hover:border-sky-400 hover:text-sky-300"
+                  >
+                    <span>View Role Announcement</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -382,25 +443,22 @@ export function ExperienceAndCredentials() {
                   </div>
                 </div>
 
-                {/* Clickable 5-Photo Moment Selector Matrix */}
-                <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+                {/* Clickable 6-Photo Moment Selector Matrix */}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-2">
                   {AUTHENTIC_GALLERY.map((photo, idx) => {
                     const isActive = idx === galleryIdx;
-                    const isFeaturedThumb = idx === 0;
                     return (
                       <button
                         key={photo.src}
                         type="button"
                         onClick={() => selectPhoto(idx, idx >= galleryIdx ? 'next' : 'prev', true)}
                         className={`carbon-tile group relative overflow-hidden border text-left transition ${
-                          isFeaturedThumb ? 'col-span-2' : ''
-                        } ${
                           isActive
                             ? 'border-[#26d7c2] bg-[#26d7c2]/10 shadow-[0_0_24px_rgba(38,215,194,0.18)]'
                             : 'border-slate-800 bg-[#05080d]/90 opacity-75 hover:border-slate-600 hover:opacity-100'
                         }`}
                       >
-                        <div className={`relative w-full overflow-hidden ${isFeaturedThumb ? 'aspect-[16/7]' : 'aspect-[16/10]'}`}>
+                        <div className="relative aspect-[16/10] w-full overflow-hidden">
                           <img
                             src={photo.src}
                             alt={photo.alt}

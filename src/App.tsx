@@ -97,7 +97,7 @@ export default function App() {
                     className="inline-flex items-center gap-1.5 border border-sky-400/40 bg-sky-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-sky-300 transition hover:border-sky-300"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    <span>NOW @ HYUNDAI AUTOEVER EUROPE · GERMANY</span>
+                    <span>NOW @ HYUNDAI AUTOEVER EUROPE · HYUNDAI &amp; GENESIS · GERMANY</span>
                   </a>
                   <ViewsCounterPill />
                 </div>
