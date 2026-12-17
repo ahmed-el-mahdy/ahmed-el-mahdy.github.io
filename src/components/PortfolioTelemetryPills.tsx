@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Eye, Tag } from 'lucide-react';
 
 export const PORTFOLIO_VERSION = {
-  semver: 'v2.0.4',
+  semver: 'v2.0.5',
   release: 'Dec 2026',
   codename: 'Carbon Mission-Control'
 } as const;

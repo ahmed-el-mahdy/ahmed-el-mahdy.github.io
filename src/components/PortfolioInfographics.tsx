@@ -402,7 +402,7 @@ export function CareerEvolutionInfographic() {
             { x: 454, year: '2021–2025', title: 'Julfar Cloud', detail: 'AWS, Linux, Bash (99.9%)', delay: '0.8s', current: false },
             { x: 640, year: '2023–2025', title: 'Certified Cloud', detail: 'AWS SAA · SC-300 · Udacity', delay: '1.2s', current: false },
             { x: 826, year: '2026', title: 'Mosadad & ActionAI', detail: '4 AKS · Cross-Sub · SOC 2', delay: '1.6s', current: false },
-            { x: 1018, year: 'DEC 2026 →', title: 'Hyundai AutoEver', detail: 'Hyundai & Genesis · DE', delay: '2.0s', current: true }
+            { x: 1018, year: 'DEC 2026 →', title: 'Hyundai AutoEver', detail: 'Germany · DevOps', delay: '2.0s', current: true }
           ].map((m) => (
             <g key={m.year}>
               <circle cx={m.x} cy="60" r="15" fill="none" stroke={m.current ? '#10b981' : '#26d7c2'} strokeOpacity="0.5" className="svg-pulse" style={{ animationDelay: m.delay }} />

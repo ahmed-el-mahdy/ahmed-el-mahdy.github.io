@@ -15,7 +15,7 @@ const AUTHENTIC_GALLERY = [
     alt: 'Ahmed Elmahdy welcomed on-site at Hyundai AutoEver Europe GmbH in Germany beside the official Hyundai AutoEver banner',
     tag: 'OFFICIAL ONBOARDING · GERMANY',
     title: 'Hyundai AutoEver Europe GmbH Welcome',
-    caption: 'Official onboarding welcome at Hyundai AutoEver Europe GmbH in Germany, engineering Hyundai & Genesis platforms across Adobe AEM, CDN, Hybrid Cloud, and DevSecOps CI/CD.',
+    caption: 'Official onboarding welcome at Hyundai AutoEver Europe GmbH in Germany, contributing to enterprise cloud, DevOps, and platform engineering.',
     pos: 'object-[50%_22%]'
   },
   {
