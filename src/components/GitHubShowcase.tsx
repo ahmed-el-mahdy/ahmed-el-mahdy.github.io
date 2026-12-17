@@ -7,7 +7,7 @@ import { missionAudio } from '../utils/ambientAudio';
 import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { RepoCategoryBanner, RepoMiniInfographic } from './RepoInfographics';
 
-const GITHUB_AUTO_MS = 3500;
+const GITHUB_AUTO_MS = 3000;
 
 interface LiveRepoApi {
   name: string;
@@ -130,7 +130,7 @@ export function GitHubShowcase() {
             <CarouselAutoControls
               activeIndex={activeTabIdx}
               total={FILTER_TABS.length}
-              intervalSec={3.5}
+              intervalSec={3}
               autoPlay={autoPlay}
               isRunning={isRunning}
               onPrev={() => selectFilterTab(activeTabIdx - 1, 'prev', true)}

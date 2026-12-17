@@ -136,6 +136,12 @@ export function InteractiveCarbonBackdrop() {
       }
       ripples.length = writeIdx;
 
+      if (energy === 0 && ripples.length === 0) {
+        drawStaticFrame();
+        rafId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
       const rippleCount = ripples.length;
@@ -230,10 +236,16 @@ export function InteractiveCarbonBackdrop() {
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
-    updateCanvasSize();
+    const ensureLoop = () => {
+      if (!rafId && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    };
 
-    if (prefersReduced) {
-      drawStaticFrame();
+    updateCanvasSize();
+    drawStaticFrame();
+
+    if (prefersReduced || !supportsHover) {
       const onStaticResize = () => {
         updateCanvasSize();
         drawStaticFrame();
@@ -244,8 +256,15 @@ export function InteractiveCarbonBackdrop() {
       };
     }
 
+    const onResize = () => {
+      updateCanvasSize();
+      if (!rafId) {
+        drawStaticFrame();
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
-      if (!supportsHover && e.pointerType === 'mouse') return;
+      if (e.pointerType !== 'mouse') return;
       targetX = e.clientX;
       targetY = e.clientY;
       pointerActive = true;
@@ -256,14 +275,17 @@ export function InteractiveCarbonBackdrop() {
       if (dx * dx + dy * dy >= RIPPLE_MIN_SPAWN_DIST_SQ) {
         spawnRipple(e.clientX, e.clientY, 0.75, lastMoveMs * 0.001);
       }
+      ensureLoop();
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       targetX = e.clientX;
       targetY = e.clientY;
       pointerActive = true;
       lastMoveMs = performance.now();
       spawnRipple(e.clientX, e.clientY, 1.0, lastMoveMs * 0.001);
+      ensureLoop();
     };
 
     const onPointerLeave = () => {
@@ -276,24 +298,20 @@ export function InteractiveCarbonBackdrop() {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
         }
-      } else if (!rafId) {
-        rafId = window.requestAnimationFrame(renderFrame);
+      } else if (energy > 0 || ripples.length > 0) {
+        ensureLoop();
       }
     };
 
-    window.addEventListener('resize', updateCanvasSize, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
     window.addEventListener('blur', onPointerLeave, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    if (!document.hidden) {
-      rafId = window.requestAnimationFrame(renderFrame);
-    }
-
     return () => {
-      window.removeEventListener('resize', updateCanvasSize);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('mouseleave', onPointerLeave);

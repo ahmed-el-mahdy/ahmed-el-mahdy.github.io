@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 
 interface CarouselAutoControlsProps {
@@ -96,13 +95,13 @@ export function AutoProgressBar({
   return (
     <div className={`h-[2px] w-full overflow-hidden bg-slate-800/80 ${className}`} aria-hidden="true">
       {isRunning ? (
-        <motion.div
+        <div
           key={`${activeKey}-running`}
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: durationSec, ease: 'linear' }}
-          className="h-full w-full origin-left"
-          style={{ backgroundColor: accentColor }}
+          className="h-full w-full origin-left will-change-transform"
+          style={{
+            backgroundColor: accentColor,
+            animation: `carouselProgressFill ${durationSec}s linear forwards`
+          }}
         />
       ) : (
         <div

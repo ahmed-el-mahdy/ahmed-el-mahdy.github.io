@@ -7,7 +7,7 @@ import { missionAudio } from '../utils/ambientAudio';
 import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { ActionAIInfographic } from './PortfolioInfographics';
 
-const PIPELINE_AUTO_MS = 4000;
+const PIPELINE_AUTO_MS = 3000;
 
 export function ActionAICaseStudy() {
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -75,12 +75,12 @@ export function ActionAICaseStudy() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase tracking-widest text-slate-400">
               <span className="flex items-center gap-2">
                 <Workflow className="h-4 w-4 text-[#26d7c2]" />
-                <span>Interactive 10-Stage DevSecOps Pipeline — Auto-Sweep 4s · 10/10 Automated</span>
+                <span>Interactive 10-Stage DevSecOps Pipeline — Auto-Sweep 3s · 10/10 Automated</span>
               </span>
               <CarouselAutoControls
                 activeIndex={selectedIdx}
                 total={ACTIONAI_PIPELINE_STAGES.length}
-                intervalSec={4}
+                intervalSec={3}
                 autoPlay={autoPlay}
                 isRunning={isRunning}
                 onPrev={() => selectStage(selectedIdx - 1, 'prev', true)}

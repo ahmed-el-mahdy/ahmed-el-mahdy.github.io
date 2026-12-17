@@ -8,7 +8,7 @@ import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { MosadadInfographic } from './PortfolioInfographics';
 import { PlatformPreviewCarousel } from './PlatformPreviewCarousel';
 
-const ARCH_AUTO_MS = 3500;
+const ARCH_AUTO_MS = 3000;
 
 export function MosadadCaseStudy() {
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
@@ -73,50 +73,6 @@ export function MosadadCaseStudy() {
               <span>mosadad.org</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
-            <div role="tablist" aria-label="Mosadad case study views" className="flex flex-wrap border border-slate-800 bg-[#05080d] p-1">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'architecture'}
-                onClick={() => {
-                  setActiveTab('architecture');
-                  missionAudio.playTabSwitch(0);
-                }}
-                className={`px-3 py-1.5 font-mono text-xs transition ${
-                  activeTab === 'architecture' ? 'bg-[#26d7c2] font-semibold text-[#05080d]' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Interactive Topology
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'migration'}
-                onClick={() => {
-                  setActiveTab('migration');
-                  missionAudio.playTabSwitch(1);
-                }}
-                className={`px-3 py-1.5 font-mono text-xs transition ${
-                  activeTab === 'migration' ? 'bg-[#26d7c2] font-semibold text-[#05080d]' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Subscription Migration
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'hardening'}
-                onClick={() => {
-                  setActiveTab('hardening');
-                  missionAudio.playTabSwitch(2);
-                }}
-                className={`px-3 py-1.5 font-mono text-xs transition ${
-                  activeTab === 'hardening' ? 'bg-[#26d7c2] font-semibold text-[#05080d]' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Before vs. After
-              </button>
-            </div>
           </div>
         </div>
 
@@ -143,6 +99,80 @@ export function MosadadCaseStudy() {
         {/* Interactive Horizontal Platform Trial Carousel (Scroll Left & Right) */}
         <PlatformPreviewCarousel />
 
+        {/* View Switcher Bar Positioned Directly Above Controlled Panel */}
+        <div
+          id="mosadad-views"
+          className="mt-10 flex flex-col justify-between gap-4 border border-slate-800/90 bg-[#05080d]/90 p-4 sm:p-5 lg:flex-row lg:items-center"
+        >
+          <div className="min-w-0">
+            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#26d7c2]">
+              MOSADAD DEEP-DIVE VIEWS // SELECT VIEW BELOW
+            </div>
+            <div className="mt-1 text-sm font-medium text-slate-300">
+              Switch immediately between Interactive System Topology, Cross-Subscription Azure Migration, and Before vs. After Hardening.
+            </div>
+          </div>
+          <div
+            role="tablist"
+            aria-label="Mosadad case study views"
+            className="grid shrink-0 grid-cols-1 gap-1 border border-slate-800 bg-[#090f19] p-1 min-[420px]:grid-cols-3 sm:inline-flex"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'architecture'}
+              aria-controls="mosadad-tabpanel"
+              onClick={() => {
+                setActiveTab('architecture');
+                missionAudio.playTabSwitch(0);
+              }}
+              className={`px-3 py-2 text-center font-mono text-xs transition ${
+                activeTab === 'architecture' ? 'bg-[#26d7c2] font-semibold text-[#05080d]' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Interactive Topology
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'migration'}
+              aria-controls="mosadad-tabpanel"
+              onClick={() => {
+                setActiveTab('migration');
+                missionAudio.playTabSwitch(1);
+              }}
+              className={`px-3 py-2 text-center font-mono text-xs transition ${
+                activeTab === 'migration' ? 'bg-[#26d7c2] font-semibold text-[#05080d]' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Subscription Migration
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'hardening'}
+              aria-controls="mosadad-tabpanel"
+              onClick={() => {
+                setActiveTab('hardening');
+                missionAudio.playTabSwitch(2);
+              }}
+              className={`px-3 py-2 text-center font-mono text-xs transition ${
+                activeTab === 'hardening' ? 'bg-[#26d7c2] font-semibold text-[#05080d]' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Before vs. After
+            </button>
+          </div>
+        </div>
+
+        <motion.div
+          id="mosadad-tabpanel"
+          role="tabpanel"
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+        >
         {activeTab === 'architecture' ? (
           <div
             ref={containerRef}
@@ -155,7 +185,7 @@ export function MosadadCaseStudy() {
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                 <div>
                   <div className="font-mono text-[11px] uppercase tracking-widest text-slate-400">
-                    INTERACTIVE SYSTEM ARCHITECTURE // AUTO-SWEEP 3.5S · SWIPE OR CLICK
+                    INTERACTIVE SYSTEM ARCHITECTURE // AUTO-SWEEP 3S · SWIPE OR CLICK
                   </div>
                   <div className="mt-0.5 text-sm font-semibold text-white">
                     UAE Traffic Feeds → Portals → APIM/WAF → AKS Core → Bank Wallets
@@ -165,7 +195,7 @@ export function MosadadCaseStudy() {
                   <CarouselAutoControls
                     activeIndex={selectedIdx}
                     total={MOSADAD_ARCH_NODES.length}
-                    intervalSec={3.5}
+                    intervalSec={3}
                     autoPlay={autoPlay}
                     isRunning={isRunning}
                     onPrev={() => selectNode(selectedIdx - 1, 'prev', true)}
@@ -255,7 +285,7 @@ export function MosadadCaseStudy() {
             </div>
 
             {/* Right Selected Node Inspector */}
-            <div className="carbon-panel relative flex flex-col justify-between p-6 lg:col-span-5">
+            <div className="carbon-panel relative flex flex-col justify-between p-6 lg:col-span-5 lg:min-h-[430px]">
               <AutoProgressBar
                 activeKey={selectedNode.id}
                 isRunning={isRunning}
@@ -399,6 +429,7 @@ export function MosadadCaseStudy() {
             ))}
           </div>
         )}
+        </motion.div>
       </div>
     </section>
   );

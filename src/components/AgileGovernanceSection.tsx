@@ -7,7 +7,7 @@ import { missionAudio } from '../utils/ambientAudio';
 import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { AgileFlowInfographic } from './PortfolioInfographics';
 
-const AGILE_AUTO_MS = 4000;
+const AGILE_AUTO_MS = 3000;
 
 export function AgileGovernanceSection() {
   const [selectedEpicIdx, setSelectedEpicIdx] = useState(0);
@@ -149,7 +149,7 @@ export function AgileGovernanceSection() {
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
                 <FolderKanban className="h-4 w-4" />
-                <span>INTERACTIVE JIRA DECOMPOSITION // AUTO-SWEEP 4S · EPIC → STORY → SUB-TASK</span>
+                <span>INTERACTIVE JIRA DECOMPOSITION // AUTO-SWEEP 3S · EPIC → STORY → SUB-TASK</span>
               </div>
               <h3 className="mt-1 text-2xl font-bold text-white">
                 How I Break Executive Decisions Into Team-Ready Delivery
@@ -160,7 +160,7 @@ export function AgileGovernanceSection() {
               <CarouselAutoControls
                 activeIndex={flatIndex}
                 total={allSteps.length}
-                intervalSec={4}
+                intervalSec={3}
                 autoPlay={autoPlay}
                 isRunning={isRunning}
                 onPrev={() => selectFlatStep(flatIndex - 1, 'prev', true)}

@@ -11,8 +11,9 @@ interface UseAutoCarouselOptions {
 
 /**
  * Shared auto-advance + finger touch-swipe controller across all portfolio carousels.
- * Touching or tapping cards NEVER pauses the timer; only fine desktop mouse hover,
- * scrolling offscreen, reduced-motion preference, or the explicit Pause button pauses it.
+ * Uses a callback ref so conditionally unmounted/remounted tab panels always re-bind
+ * IntersectionObserver cleanly and never stall after tab switches.
+ * Touching or tapping cards NEVER pauses the timer.
  */
 export function useAutoCarousel({
   total,
@@ -27,8 +28,8 @@ export function useAutoCarousel({
   });
   const [isMouseHovered, setIsMouseHovered] = useState(false);
   const [isInView, setIsInView] = useState(true);
+  const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number; startIdx: number } | null>(null);
 
   const wrapIndex = useCallback(
@@ -36,10 +37,24 @@ export function useAutoCarousel({
     [total]
   );
 
-  // Pause background auto-advance whenever the carousel is scrolled outside the viewport
+  // Re-bind IntersectionObserver whenever the observed container mounts or remounts
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!containerEl) {
+      setIsInView(true);
+      return;
+    }
+
+    if (typeof window !== 'undefined') {
+      const rect = containerEl.getBoundingClientRect();
+      const inViewport = rect.bottom > 0 && rect.top < (window.innerHeight || 900);
+      setIsInView(inViewport);
+    }
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -48,9 +63,18 @@ export function useAutoCarousel({
       },
       { threshold: 0.05 }
     );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    observer.observe(containerEl);
+    return () => {
+      observer.disconnect();
+    };
+  }, [containerEl]);
+
+  // Ensure hover state never stays latched across disabled tabs or remounts
+  useEffect(() => {
+    if (!enabled || !containerEl) {
+      setIsMouseHovered(false);
+    }
+  }, [enabled, containerEl]);
 
   // Countdown runs continuously on mobile/touch; manual swipes naturally advance to next slide
   const isRunning = autoPlay && enabled && isInView && !isMouseHovered && total > 1;
@@ -98,7 +122,7 @@ export function useAutoCarousel({
   }, []);
 
   return {
-    containerRef,
+    containerRef: setContainerEl,
     autoPlay,
     isHoveredOrTouching: isMouseHovered,
     isRunning,

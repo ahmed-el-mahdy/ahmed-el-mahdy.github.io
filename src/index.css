@@ -215,6 +215,15 @@
   animation: svgPulseGlow 2.4s ease-in-out infinite;
 }
 
+@keyframes carouselProgressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
