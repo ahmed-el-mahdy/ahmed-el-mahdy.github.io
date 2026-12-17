@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, Globe, Layers, Lock, ShieldCheck, Terminal } from 'lucide-react';
 import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
@@ -20,7 +21,7 @@ interface PlatformSlide {
   footerNote: string;
 }
 
-const AUTO_ADVANCE_MS = 3500;
+const AUTO_ADVANCE_MS = 3000;
 
 const PLATFORM_TRIAL_SLIDES: PlatformSlide[] = [
   {
@@ -116,77 +117,27 @@ const PLATFORM_TRIAL_SLIDES: PlatformSlide[] = [
 ];
 
 export function PlatformPreviewCarousel() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScrollRef = useRef(false);
-  const scrollTimerRef = useRef<number | null>(null);
   const mouseDragRef = useRef<{ x: number; y: number; startIdx: number } | null>(null);
-
   const [activeIndex, setActiveIndex] = useState(0);
+  const [slideDir, setSlideDir] = useState<'prev' | 'next'>('next');
 
-  useEffect(() => {
-    return () => {
-      if (scrollTimerRef.current !== null) {
-        window.clearTimeout(scrollTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Scroll horizontally inside trackRef ONLY so vertical window scroll position never jumps on auto-advance
-  const scrollToSlide = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
+  const goToSlide = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
     const total = PLATFORM_TRIAL_SLIDES.length;
     const clamped = (nextIdx + total) % total;
+    setSlideDir(direction);
     setActiveIndex(clamped);
 
     if (isUserInitiated) {
       missionAudio.playCarouselStep(clamped, direction);
     }
-
-    const track = trackRef.current;
-    if (!track) return;
-    const child = track.children[clamped] as HTMLElement | undefined;
-    if (!child) return;
-
-    isProgrammaticScrollRef.current = true;
-    const trackRect = track.getBoundingClientRect();
-    const childRect = child.getBoundingClientRect();
-    const targetLeft = Math.max(0, track.scrollLeft + (childRect.left - trackRect.left));
-    track.scrollTo({ left: targetLeft, behavior: 'smooth' });
-
-    if (scrollTimerRef.current !== null) {
-      window.clearTimeout(scrollTimerRef.current);
-    }
-    scrollTimerRef.current = window.setTimeout(() => {
-      isProgrammaticScrollRef.current = false;
-      scrollTimerRef.current = null;
-    }, 520);
   }, []);
 
   const { containerRef, autoPlay, isRunning, toggleAutoPlay, hoverHandlers, touchHandlers } = useAutoCarousel({
     total: PLATFORM_TRIAL_SLIDES.length,
     activeIndex,
-    onStep: scrollToSlide,
+    onStep: goToSlide,
     intervalMs: AUTO_ADVANCE_MS
   });
-
-  const handleTrackScroll = () => {
-    const track = trackRef.current;
-    if (!track || isProgrammaticScrollRef.current) return;
-    const trackRect = track.getBoundingClientRect();
-    let closestIdx = 0;
-    let closestDist = Infinity;
-
-    Array.from(track.children).forEach((child, idx) => {
-      const dist = Math.abs((child as HTMLElement).getBoundingClientRect().left - trackRect.left);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closestIdx = idx;
-      }
-    });
-
-    if (closestIdx !== activeIndex) {
-      setActiveIndex(closestIdx);
-    }
-  };
 
   const handleMouseDown = (e: MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -202,7 +153,7 @@ export function PlatformPreviewCarousel() {
     const dy = e.clientY - start.y;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.15) {
       const direction: 'prev' | 'next' = dx < 0 ? 'next' : 'prev';
-      scrollToSlide(start.startIdx + (direction === 'next' ? 1 : -1), direction, true);
+      goToSlide(start.startIdx + (direction === 'next' ? 1 : -1), direction, true);
     }
   };
 
@@ -212,13 +163,13 @@ export function PlatformPreviewCarousel() {
     <div
       ref={containerRef}
       {...hoverHandlers}
-      className="carbon-panel no-card-hover mt-8 p-5 sm:p-6"
+      className="carbon-panel no-card-hover mt-8 p-4 sm:p-6"
     >
       <div className="flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#26d7c2]">
-            <Globe className="h-3.5 w-3.5" />
-            <span>INTERACTIVE PLATFORM TRIAL // AUTO-PLAY 3.5S · SWIPE OR USE ARROWS</span>
+        <div className="min-w-0">
+          <div className="inline-flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-[#26d7c2] sm:tracking-[0.2em]">
+            <Globe className="h-3.5 w-3.5 shrink-0" />
+            <span>INTERACTIVE PLATFORM TRIAL // AUTO-PLAY 3S · SWIPE OR USE ARROWS</span>
           </div>
           <h3 className="mt-1 text-lg font-bold text-white sm:text-xl">
             Browse Landing Pages &amp; Production Portal Views (Mosadad &amp; ActionAI)
@@ -228,34 +179,34 @@ export function PlatformPreviewCarousel() {
         <CarouselAutoControls
           activeIndex={activeIndex}
           total={PLATFORM_TRIAL_SLIDES.length}
-          intervalSec={3.5}
+          intervalSec={3}
           autoPlay={autoPlay}
           isRunning={isRunning}
-          onPrev={() => scrollToSlide(activeIndex - 1, 'prev', true)}
-          onNext={() => scrollToSlide(activeIndex + 1, 'next', true)}
+          onPrev={() => goToSlide(activeIndex - 1, 'prev', true)}
+          onNext={() => goToSlide(activeIndex + 1, 'next', true)}
           onToggleAutoPlay={toggleAutoPlay}
-          prevAriaLabel="Scroll to previous platform interface"
-          nextAriaLabel="Scroll to next platform interface"
+          prevAriaLabel="Show previous platform interface"
+          nextAriaLabel="Show next platform interface"
         />
       </div>
 
-      {/* Quick Interface Jump Pills */}
-      <div className="mt-4 flex flex-wrap gap-2">
+      {/* Quick Interface Jump Pills (clean 2x2 grid on phones, inline row on sm+) */}
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {PLATFORM_TRIAL_SLIDES.map((s, idx) => {
           const isCurrent = idx === activeIndex;
           return (
             <button
               key={s.id}
               type="button"
-              onClick={() => scrollToSlide(idx, idx >= activeIndex ? 'next' : 'prev', true)}
-              className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] transition ${
+              onClick={() => goToSlide(idx, idx >= activeIndex ? 'next' : 'prev', true)}
+              className={`inline-flex min-w-0 items-center justify-center gap-2 border px-2.5 py-2 font-mono text-[11px] transition sm:justify-start sm:px-3 sm:py-1.5 ${
                 isCurrent
                   ? 'border-[#26d7c2] bg-[#26d7c2]/15 font-semibold text-[#26d7c2]'
                   : 'border-slate-800 bg-[#05080d] text-slate-400 hover:border-slate-600 hover:text-white'
               }`}
             >
-              <img src={s.logo} alt={s.logoAlt} className="h-3.5 w-3.5 object-contain" />
-              <span>
+              <img src={s.logo} alt={s.logoAlt} className="h-3.5 w-3.5 shrink-0 object-contain" />
+              <span className="truncate">
                 0{idx + 1} ·{' '}
                 {s.id === 'mosadad-landing'
                   ? 'Mosadad.org'
@@ -270,7 +221,7 @@ export function PlatformPreviewCarousel() {
         })}
       </div>
 
-      {/* Sleek 5-Second Auto-Advance Progress Indicator */}
+      {/* 3-Second Auto-Advance Progress Indicator */}
       <AutoProgressBar
         activeKey={activeIndex}
         isRunning={isRunning}
@@ -279,47 +230,49 @@ export function PlatformPreviewCarousel() {
         className="mt-4"
       />
 
-      {/* Horizontally Scrollable & Touch-Swipeable Browser-Frame Carousel */}
+      {/* Full-Width Responsive Touch-Swipeable Browser-Frame Stage (Zero Mobile Overflow) */}
       <div
-        ref={trackRef}
-        onScroll={handleTrackScroll}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         onMouseLeave={() => {
           mouseDragRef.current = null;
         }}
         {...touchHandlers}
-        className="relative mt-3 flex cursor-grab snap-x snap-mandatory gap-5 overflow-x-auto pb-3 scroll-smooth touch-pan-x touch-pan-y select-none active:cursor-grabbing"
+        className="relative mt-3 overflow-hidden touch-pan-y select-none sm:cursor-grab sm:active:cursor-grabbing"
       >
-        {PLATFORM_TRIAL_SLIDES.map((slide) => (
-          <div
-            key={slide.id}
-            className="carbon-panel w-[92%] shrink-0 snap-start border border-slate-800 bg-[#05080d] shadow-2xl sm:w-[86%] lg:w-[78%]"
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeSlide.id}
+            initial={{ opacity: 0, x: slideDir === 'next' ? 24 : -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: slideDir === 'next' ? -24 : 24 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full border border-slate-800 bg-[#05080d] shadow-2xl"
           >
             {/* Browser Mockup Chrome Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0a0f17] px-4 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500/75" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
-                <span className="ml-2 inline-flex items-center gap-1.5 border border-slate-800 bg-[#05080d] px-2.5 py-0.5 font-mono text-[10px] text-slate-300">
-                  <Lock className="h-2.5 w-2.5 text-emerald-400" />
-                  <span>{slide.urlLabel}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0a0f17] px-3 py-2.5 sm:px-4">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/75" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400/75" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400/75" />
+                <span className="ml-1 inline-flex min-w-0 flex-1 items-center gap-1.5 border border-slate-800 bg-[#05080d] px-2 py-0.5 font-mono text-[10px] text-slate-300 sm:ml-2 sm:flex-initial sm:px-2.5">
+                  <Lock className="h-2.5 w-2.5 shrink-0 text-emerald-400" />
+                  <span className="truncate">{activeSlide.urlLabel}</span>
                 </span>
               </div>
 
-              {slide.liveHref ? (
+              {activeSlide.liveHref ? (
                 <a
-                  href={slide.liveHref}
+                  href={activeSlide.liveHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[10px] text-[#26d7c2] hover:underline"
+                  className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-[#26d7c2] hover:underline"
                 >
                   <span>Open Live Site</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               ) : (
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-300">
+                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-emerald-300">
                   <ShieldCheck className="h-3 w-3" />
                   <span>SANITIZED TRIAL VIEW</span>
                 </span>
@@ -327,63 +280,66 @@ export function PlatformPreviewCarousel() {
             </div>
 
             {/* Platform Screen Interior */}
-            <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-6">
-                <div className="flex items-center gap-3">
+            <div className="grid gap-5 p-3.5 sm:p-6 lg:grid-cols-12">
+              <div className="min-w-0 space-y-4 lg:col-span-6">
+                <div className="flex items-start gap-3">
                   <div
                     className="flex h-11 w-11 shrink-0 items-center justify-center border bg-[#0c1424] p-2"
-                    style={{ borderColor: `${slide.accent}66` }}
+                    style={{ borderColor: `${activeSlide.accent}66` }}
                   >
-                    <img src={slide.logo} alt={slide.logoAlt} className="h-full w-full object-contain" />
+                    <img src={activeSlide.logo} alt={activeSlide.logoAlt} className="h-full w-full object-contain" />
                   </div>
-                  <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: slide.accent }}>
-                      {slide.tag}
+                  <div className="min-w-0">
+                    <div
+                      className="break-words font-mono text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em]"
+                      style={{ color: activeSlide.accent }}
+                    >
+                      {activeSlide.tag}
                     </div>
-                    <h4 className="text-base font-bold text-white sm:text-lg">{slide.title}</h4>
+                    <h4 className="mt-0.5 text-base font-bold text-white sm:text-lg">{activeSlide.title}</h4>
                   </div>
                 </div>
 
-                <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{slide.summary}</p>
+                <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{activeSlide.summary}</p>
 
-                <div className="grid grid-cols-3 gap-2">
-                  {slide.kpis.map((kpi) => (
-                    <div key={kpi.k} className="carbon-tile border border-slate-800 bg-[#0a0f17] p-2.5">
-                      <div className="font-mono text-xs font-bold" style={{ color: slide.accent }}>
+                <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
+                  {activeSlide.kpis.map((kpi) => (
+                    <div key={kpi.k} className="carbon-tile min-w-0 border border-slate-800 bg-[#0a0f17] p-2.5">
+                      <div className="break-words font-mono text-xs font-bold leading-snug" style={{ color: activeSlide.accent }}>
                         {kpi.k}
                       </div>
-                      <div className="mt-0.5 text-[10px] text-slate-400">{kpi.v}</div>
+                      <div className="mt-0.5 break-words text-[10px] text-slate-400">{kpi.v}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Right Simulated Live Portal Telemetry Pane */}
-              <div className="flex flex-col justify-between border border-slate-800/90 bg-[#090f19] p-4 lg:col-span-6">
+              <div className="flex min-w-0 flex-col justify-between border border-slate-800/90 bg-[#090f19] p-3.5 sm:p-4 lg:col-span-6">
                 <div>
-                  <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-2 font-mono text-[10px] text-slate-400">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Terminal className="h-3 w-3" style={{ color: slide.accent }} />
-                      <span>INTERFACE MODULES &amp; RUNTIME STATE</span>
+                  <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-800 pb-2 font-mono text-[10px] text-slate-400">
+                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                      <Terminal className="h-3 w-3 shrink-0" style={{ color: activeSlide.accent }} />
+                      <span className="truncate">INTERFACE MODULES &amp; RUNTIME STATE</span>
                     </span>
-                    <Layers className="h-3 w-3 text-slate-500" />
+                    <Layers className="h-3 w-3 shrink-0 text-slate-500" />
                   </div>
                   <div className="space-y-2.5">
-                    {slide.rows.map((row) => (
+                    {activeSlide.rows.map((row) => (
                       <div
                         key={row.label}
-                        className="carbon-tile flex items-center justify-between gap-3 border border-slate-800/80 bg-[#05080d] px-3 py-2.5"
+                        className="carbon-tile flex flex-col gap-1.5 border border-slate-800/80 bg-[#05080d] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                       >
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-medium text-slate-100">{row.label}</div>
-                          <div className="font-mono text-[10px] text-slate-400">{row.meta}</div>
+                          <div className="break-words text-xs font-medium text-slate-100">{row.label}</div>
+                          <div className="mt-0.5 font-mono text-[10px] text-slate-400">{row.meta}</div>
                         </div>
                         <span
-                          className="shrink-0 border px-2 py-0.5 font-mono text-[9.5px] font-semibold"
+                          className="w-fit shrink-0 border px-2 py-0.5 font-mono text-[9.5px] font-semibold"
                           style={{
-                            borderColor: `${slide.accent}55`,
-                            backgroundColor: `${slide.accent}18`,
-                            color: slide.accent
+                            borderColor: `${activeSlide.accent}55`,
+                            backgroundColor: `${activeSlide.accent}18`,
+                            color: activeSlide.accent
                           }}
                         >
                           {row.status}
@@ -394,12 +350,12 @@ export function PlatformPreviewCarousel() {
                 </div>
 
                 <div className="mt-4 border-t border-slate-800/80 pt-2.5 font-mono text-[10px] text-slate-500">
-                  {slide.footerNote}
+                  {activeSlide.footerNote}
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

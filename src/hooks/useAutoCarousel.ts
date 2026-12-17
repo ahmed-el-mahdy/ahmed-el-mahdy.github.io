@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { TouchEvent } from 'react';
+import type { PointerEvent, TouchEvent } from 'react';
 
 interface UseAutoCarouselOptions {
   total: number;
@@ -10,9 +10,9 @@ interface UseAutoCarouselOptions {
 }
 
 /**
- * Shared auto-advance (default 5s) + finger touch-swipe controller.
- * Pauses cleanly when hovered, touched, offscreen, or when reduced-motion is preferred,
- * and distinguishes horizontal swipes from vertical page scrolling.
+ * Shared auto-advance + finger touch-swipe controller across all portfolio carousels.
+ * Touching or tapping cards NEVER pauses the timer; only fine desktop mouse hover,
+ * scrolling offscreen, reduced-motion preference, or the explicit Pause button pauses it.
  */
 export function useAutoCarousel({
   total,
@@ -25,12 +25,11 @@ export function useAutoCarousel({
     if (typeof window === 'undefined' || !window.matchMedia) return true;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
-  const [isHoveredOrTouching, setIsHoveredOrTouching] = useState(false);
+  const [isMouseHovered, setIsMouseHovered] = useState(false);
   const [isInView, setIsInView] = useState(true);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number; startIdx: number } | null>(null);
-  const touchReleaseTimerRef = useRef<number | null>(null);
 
   const wrapIndex = useCallback(
     (index: number) => (index + total) % total,
@@ -53,16 +52,8 @@ export function useAutoCarousel({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (touchReleaseTimerRef.current !== null) {
-        window.clearTimeout(touchReleaseTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Reset the full intervalMs countdown after every activeIndex change, swipe, or unpause
-  const isRunning = autoPlay && enabled && isInView && !isHoveredOrTouching && total > 1;
+  // Countdown runs continuously on mobile/touch; manual swipes naturally advance to next slide
+  const isRunning = autoPlay && enabled && isInView && !isMouseHovered && total > 1;
 
   useEffect(() => {
     if (!isRunning) return;
@@ -75,11 +66,6 @@ export function useAutoCarousel({
   const onTouchStart = useCallback(
     (e: TouchEvent<HTMLElement>) => {
       if (e.touches.length !== 1) return;
-      if (touchReleaseTimerRef.current !== null) {
-        window.clearTimeout(touchReleaseTimerRef.current);
-        touchReleaseTimerRef.current = null;
-      }
-      setIsHoveredOrTouching(true);
       touchStartRef.current = {
         x: e.touches[0].clientX,
         y: e.touches[0].clientY,
@@ -103,28 +89,35 @@ export function useAutoCarousel({
           onStep(wrapIndex(start.startIdx + delta), direction, true);
         }
       }
-      touchReleaseTimerRef.current = window.setTimeout(() => {
-        setIsHoveredOrTouching(false);
-        touchReleaseTimerRef.current = null;
-      }, 450);
     },
     [onStep, wrapIndex]
   );
 
   const onTouchCancel = useCallback(() => {
     touchStartRef.current = null;
-    setIsHoveredOrTouching(false);
   }, []);
 
   return {
     containerRef,
     autoPlay,
-    isHoveredOrTouching,
+    isHoveredOrTouching: isMouseHovered,
     isRunning,
     toggleAutoPlay: () => setAutoPlay((prev) => !prev),
     hoverHandlers: {
-      onMouseEnter: () => setIsHoveredOrTouching(true),
-      onMouseLeave: () => setIsHoveredOrTouching(false)
+      onPointerEnter: (e: PointerEvent<HTMLElement>) => {
+        if (
+          e.pointerType === 'mouse' &&
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+        ) {
+          setIsMouseHovered(true);
+        }
+      },
+      onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerType === 'mouse') {
+          setIsMouseHovered(false);
+        }
+      }
     },
     touchHandlers: {
       onTouchStart,
