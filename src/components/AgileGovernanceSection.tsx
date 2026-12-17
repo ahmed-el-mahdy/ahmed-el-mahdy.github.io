@@ -1,30 +1,70 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarClock, CheckCircle2, FolderKanban, GitPullRequestArrow, Users } from 'lucide-react';
 import { AGILE_CADENCES, JIRA_EPICS_TREE } from '../data/profileData';
+import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
+import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { AgileFlowInfographic } from './PortfolioInfographics';
+
+const AGILE_AUTO_MS = 4000;
 
 export function AgileGovernanceSection() {
   const [selectedEpicIdx, setSelectedEpicIdx] = useState(0);
   const [selectedStoryIdx, setSelectedStoryIdx] = useState(0);
+  const slideDirRef = useRef<'prev' | 'next'>('next');
 
   const epic = JIRA_EPICS_TREE[selectedEpicIdx];
   const story = epic.stories[selectedStoryIdx] ?? epic.stories[0];
 
+  const allSteps = useMemo(
+    () => JIRA_EPICS_TREE.flatMap((ep, epicIdx) => ep.stories.map((_, storyIdx) => ({ epicIdx, storyIdx }))),
+    []
+  );
+
+  const flatIndex = Math.max(
+    0,
+    allSteps.findIndex((s) => s.epicIdx === selectedEpicIdx && s.storyIdx === selectedStoryIdx)
+  );
+
+  const selectFlatStep = useCallback(
+    (nextFlatIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
+      const total = allSteps.length;
+      const bounded = (nextFlatIdx + total) % total;
+      const target = allSteps[bounded];
+      if (!target) return;
+      slideDirRef.current = direction;
+      setSelectedEpicIdx(target.epicIdx);
+      setSelectedStoryIdx(target.storyIdx);
+      if (isUserInitiated) {
+        missionAudio.playAgileCue(target.epicIdx, target.storyIdx);
+      }
+    },
+    [allSteps]
+  );
+
+  const { containerRef, autoPlay, isRunning, toggleAutoPlay, hoverHandlers, touchHandlers } = useAutoCarousel({
+    total: allSteps.length,
+    activeIndex: flatIndex,
+    onStep: selectFlatStep,
+    intervalMs: AGILE_AUTO_MS
+  });
+
   const handleSelectEpic = (idx: number) => {
+    slideDirRef.current = idx >= selectedEpicIdx ? 'next' : 'prev';
     setSelectedEpicIdx(idx);
     setSelectedStoryIdx(0);
     missionAudio.playAgileCue(idx);
   };
 
   const handleSelectStory = (idx: number) => {
+    slideDirRef.current = idx >= selectedStoryIdx ? 'next' : 'prev';
     setSelectedStoryIdx(idx);
     missionAudio.playAgileCue(selectedEpicIdx, idx);
   };
 
   return (
-    <section id="agile" className="border-t border-slate-800/80 bg-[#070b12] bg-carbon-grid py-24">
+    <section id="agile" className="relative z-10 border-t border-slate-800/80 bg-[#070b12]/32 py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col justify-between gap-6 border-b border-slate-800/80 pb-8 lg:flex-row lg:items-end">
@@ -99,25 +139,42 @@ export function AgileGovernanceSection() {
         </div>
 
         {/* Interactive Jira Decomposition Engine: Business Vision -> Epic -> Stories -> Sub-tasks -> Team Enablement */}
-        <div className="carbon-panel mt-8 p-6 sm:p-8">
+        <div
+          ref={containerRef}
+          {...hoverHandlers}
+          {...touchHandlers}
+          className="carbon-panel no-card-hover mt-8 p-6 touch-pan-y sm:p-8"
+        >
           <div className="flex flex-col justify-between gap-4 border-b border-slate-800 pb-6 lg:flex-row lg:items-center">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
                 <FolderKanban className="h-4 w-4" />
-                <span>INTERACTIVE JIRA DECOMPOSITION // EPIC → STORY → SUB-TASK → OWNERSHIP</span>
+                <span>INTERACTIVE JIRA DECOMPOSITION // AUTO-SWEEP 4S · EPIC → STORY → SUB-TASK</span>
               </div>
               <h3 className="mt-1 text-2xl font-bold text-white">
                 How I Break Executive Decisions Into Team-Ready Delivery
               </h3>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <CarouselAutoControls
+                activeIndex={flatIndex}
+                total={allSteps.length}
+                intervalSec={4}
+                autoPlay={autoPlay}
+                isRunning={isRunning}
+                onPrev={() => selectFlatStep(flatIndex - 1, 'prev', true)}
+                onNext={() => selectFlatStep(flatIndex + 1, 'next', true)}
+                onToggleAutoPlay={toggleAutoPlay}
+                prevAriaLabel="Inspect previous Jira story"
+                nextAriaLabel="Inspect next Jira story"
+              />
               {JIRA_EPICS_TREE.map((item, idx) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => handleSelectEpic(idx)}
-                  className={`border px-3.5 py-2 font-mono text-xs transition ${
+                  className={`border px-3 py-1.5 font-mono text-xs transition ${
                     selectedEpicIdx === idx
                       ? 'border-[#26d7c2] bg-[#26d7c2]/15 font-semibold text-[#26d7c2]'
                       : 'border-slate-800 bg-[#05080d] text-slate-400 hover:border-slate-600 hover:text-white'
@@ -177,14 +234,20 @@ export function AgileGovernanceSection() {
             </div>
 
             {/* Right: Sub-tasks & Team Enablement Output */}
-            <motion.div
-              key={`${epic.key}-${story.key}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="flex flex-col justify-between border border-slate-800 bg-[#0a0f17] p-6 lg:col-span-7"
-            >
-              <div className="space-y-5">
+            <div className="relative flex flex-col justify-between overflow-hidden border border-slate-800 bg-[#0a0f17] p-6 lg:col-span-7">
+              <AutoProgressBar
+                activeKey={`${epic.key}-${story.key}`}
+                isRunning={isRunning}
+                durationSec={AGILE_AUTO_MS / 1000}
+                className="absolute left-0 right-0 top-0 z-10"
+              />
+              <motion.div
+                key={`${epic.key}-${story.key}`}
+                initial={{ opacity: 0, x: slideDirRef.current === 'next' ? 14 : -14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-5"
+              >
                 <div className="border-b border-slate-800 pb-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                     <span className="text-[#26d7c2]">STORY {story.key} // SUB-TASK BREAKDOWN</span>
@@ -217,8 +280,8 @@ export function AgileGovernanceSection() {
                   </div>
                   <p className="mt-1.5 text-sm text-slate-100">{story.teamEnablement}</p>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           </div>
         </div>
       </div>

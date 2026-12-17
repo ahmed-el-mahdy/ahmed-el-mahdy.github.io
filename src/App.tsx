@@ -11,6 +11,7 @@ import { GitHubShowcase } from './components/GitHubShowcase';
 import { ExperienceAndCredentials } from './components/ExperienceAndCredentials';
 import { ContactSection } from './components/ContactSection';
 import { AITwinWidget } from './components/AITwinWidget';
+import { InteractiveCarbonBackdrop } from './components/InteractiveCarbonBackdrop';
 import { ViewsCounterPill } from './components/PortfolioTelemetryPills';
 
 export default function App() {
@@ -79,9 +80,10 @@ export default function App() {
       <ScrollWorldCinema soundEnabled={soundEnabled} onEnableSound={enableSound} />
 
       {/* ACT II: Verified Engineering Hub (Zero Dummy Data) */}
-      <main>
+      <main className="relative overflow-x-clip bg-[#05080d]">
+        <InteractiveCarbonBackdrop />
         {/* Executive Identity & Verified Metrics Banner */}
-        <section id="overview" className="border-t border-slate-800/80 bg-[#05080d] py-20">
+        <section id="overview" className="relative z-10 border-t border-slate-800/80 bg-[#05080d]/20 py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-8 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-8">

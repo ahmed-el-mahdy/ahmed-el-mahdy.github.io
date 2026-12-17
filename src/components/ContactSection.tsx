@@ -8,7 +8,7 @@ export function ContactSection() {
   const [showCharacterSheet, setShowCharacterSheet] = useState(false);
 
   return (
-    <section id="contact" className="border-t border-slate-800/80 bg-[#05080d] py-24">
+    <section id="contact" className="relative z-10 border-t border-slate-800/80 bg-[#05080d]/20 py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="carbon-panel grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">

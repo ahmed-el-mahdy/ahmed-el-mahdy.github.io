@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Cloud, Code2, ExternalLink, GitBranch, Layers, ServerCog, Star } from 'lucide-react';
 import { CACHED_REPOS, GitHubRepoItem, PROFILE } from '../data/profileData';
+import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
+import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { RepoCategoryBanner, RepoMiniInfographic } from './RepoInfographics';
+
+const GITHUB_AUTO_MS = 3500;
 
 interface LiveRepoApi {
   name: string;
@@ -66,6 +70,26 @@ export function GitHubShowcase() {
   }, []);
 
   const visible = filter === 'All' ? repos : repos.filter((r) => r.category === filter);
+  const activeTabIdx = Math.max(
+    0,
+    FILTER_TABS.findIndex((t) => t.id === filter)
+  );
+
+  const selectFilterTab = useCallback((nextIdx: number, _direction: 'prev' | 'next', isUserInitiated = true) => {
+    const total = FILTER_TABS.length;
+    const bounded = (nextIdx + total) % total;
+    setFilter(FILTER_TABS[bounded].id);
+    if (isUserInitiated) {
+      missionAudio.playRepoFilter(bounded);
+    }
+  }, []);
+
+  const { containerRef, autoPlay, isRunning, toggleAutoPlay, hoverHandlers, touchHandlers } = useAutoCarousel({
+    total: FILTER_TABS.length,
+    activeIndex: activeTabIdx,
+    onStep: selectFilterTab,
+    intervalMs: GITHUB_AUTO_MS
+  });
 
   const handleFilterChange = (tabId: RepoFilter, tabIdx: number) => {
     setFilter(tabId);
@@ -81,8 +105,12 @@ export function GitHubShowcase() {
   };
 
   return (
-    <section id="github" className="border-t border-slate-800/80 bg-[#070b12] py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="github" className="relative z-10 border-t border-slate-800/80 bg-[#070b12]/32 py-24">
+      <div
+        ref={containerRef}
+        {...hoverHandlers}
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
         <div className="flex flex-col justify-between gap-6 border-b border-slate-800/80 pb-8 lg:flex-row lg:items-end">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#26d7c2]">
@@ -97,8 +125,21 @@ export function GitHubShowcase() {
             </h2>
           </div>
 
-          {/* Interactive Icon Filter Tabs with Distinct Studio SFX */}
-          <div role="tablist" aria-label="Filter open-source repositories by domain" className="flex flex-wrap items-center gap-2">
+          {/* Interactive Icon Filter Tabs + Auto-Sweep Control */}
+          <div className="flex flex-col items-start gap-2.5 lg:items-end">
+            <CarouselAutoControls
+              activeIndex={activeTabIdx}
+              total={FILTER_TABS.length}
+              intervalSec={3.5}
+              autoPlay={autoPlay}
+              isRunning={isRunning}
+              onPrev={() => selectFilterTab(activeTabIdx - 1, 'prev', true)}
+              onNext={() => selectFilterTab(activeTabIdx + 1, 'next', true)}
+              onToggleAutoPlay={toggleAutoPlay}
+              prevAriaLabel="Previous repository category"
+              nextAriaLabel="Next repository category"
+            />
+            <div role="tablist" aria-label="Filter open-source repositories by domain" className="flex flex-wrap items-center gap-2">
             {FILTER_TABS.map((tab, idx) => {
               const Icon = tab.icon;
               const isActive = filter === tab.id;
@@ -130,13 +171,22 @@ export function GitHubShowcase() {
                 </motion.button>
               );
             })}
+            </div>
           </div>
         </div>
 
-        {/* Dynamic Category Live Motion Infographic */}
-        <AnimatePresence mode="wait">
-          <RepoCategoryBanner key={filter} activeFilter={filter} />
-        </AnimatePresence>
+        {/* Dynamic Category Live Motion Infographic (Swipeable + 5s Progress) */}
+        <div {...touchHandlers} className="touch-pan-y">
+          <AutoProgressBar
+            activeKey={filter}
+            isRunning={isRunning}
+            durationSec={GITHUB_AUTO_MS / 1000}
+            className="mt-5"
+          />
+          <AnimatePresence mode="wait">
+            <RepoCategoryBanner key={filter} activeFilter={filter} />
+          </AnimatePresence>
+        </div>
 
         {/* Animated Repository Cards with Per-Repo Live SVG Infographic + Launch SFX & Redirect */}
         <motion.div layout className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

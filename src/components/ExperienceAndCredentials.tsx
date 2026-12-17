@@ -1,6 +1,56 @@
+import { useCallback, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Award, Briefcase, Camera, CheckCircle2, ExternalLink, MapPin, Quote } from 'lucide-react';
 import { CREDENTIALS, EXPERIENCE, HYUNDAI_JOURNEY, PEER_ENDORSEMENTS, PROFILE, STACK_GROUPS } from '../data/profileData';
+import { useAutoCarousel } from '../hooks/useAutoCarousel';
+import { missionAudio } from '../utils/ambientAudio';
+import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { CareerEvolutionInfographic } from './PortfolioInfographics';
+
+const GALLERY_AUTO_MS = 2500;
+
+const AUTHENTIC_GALLERY = [
+  {
+    src: '/assets/real/ahmed-mcit-keynote.webp?v=2',
+    alt: 'Ahmed Elmahdy speaking to the audience at MCIT Digital Egypt Pioneers Initiative podium',
+    tag: 'AUDIENCE KEYNOTE',
+    title: 'MCIT / DEPI Technical Showcase',
+    caption: 'Speaking live to the audience on cloud & DevOps architecture at the Ministry of Communications (Creativa / DEPI).',
+    pos: 'object-[50%_20%]'
+  },
+  {
+    src: '/assets/real/ahmed-meeting-listening.webp?v=2',
+    alt: 'Ahmed Elmahdy attentively listening and engaging with stakeholders during a live architecture meeting',
+    tag: 'STAKEHOLDER ALIGNMENT',
+    title: 'Architecture & Delivery Sync Meeting',
+    caption: 'Actively listening to business stakeholders and engineering leads to align platform architecture, Sprint epics, and delivery scope.',
+    pos: 'object-[50%_52%]'
+  },
+  {
+    src: '/assets/real/ahmed-mcit-certificate.webp',
+    alt: 'Ahmed Elmahdy receiving official MCIT DEPI DevOps certification',
+    tag: 'OFFICIAL RECOGNITION',
+    title: 'DEPI / MCIT DevOps Honors',
+    caption: 'Official DevOps Engineer & Team Leader recognition under the Ministry of Communications (MCIT).',
+    pos: 'object-[50%_15%]'
+  },
+  {
+    src: '/assets/real/ahmed-engineering-session.webp?v=2',
+    alt: 'Ahmed Elmahdy during a live engineering and cloud architecture review session',
+    tag: 'LIVE PLATFORM DELIVERY',
+    title: 'Production Architecture & Review',
+    caption: 'Hands-on Kubernetes, Terraform IaC, and multi-environment cloud engineering operations.',
+    pos: 'object-[50%_22%]'
+  },
+  {
+    src: '/assets/real/ahmed-tablet-ops-review.webp?v=2',
+    alt: 'Ahmed Elmahdy cross-checking infrastructure dashboards on MacBook and Galaxy Tab',
+    tag: 'MULTI-DEVICE WORKFLOW',
+    title: 'Cross-Screen Cloud Telemetry Inspection',
+    caption: 'Verifying deployment pipelines, cluster monitoring, and audit compliance controls side by side.',
+    pos: 'object-[50%_20%]'
+  }
+];
 
 function HyundaiAutoEverLogo() {
   return (
@@ -21,10 +71,37 @@ function HyundaiAutoEverLogo() {
 }
 
 export function ExperienceAndCredentials() {
+  const [galleryIdx, setGalleryIdx] = useState(0);
+
+  const selectPhoto = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
+    const total = AUTHENTIC_GALLERY.length;
+    const bounded = (nextIdx + total) % total;
+    setGalleryIdx(bounded);
+    if (isUserInitiated) {
+      missionAudio.playCarouselStep(bounded, direction);
+    }
+  }, []);
+
+  const {
+    containerRef: galleryRef,
+    autoPlay: galleryAutoPlay,
+    isRunning: galleryRunning,
+    toggleAutoPlay: toggleGalleryAutoPlay,
+    hoverHandlers: galleryHoverHandlers,
+    touchHandlers: galleryTouchHandlers
+  } = useAutoCarousel({
+    total: AUTHENTIC_GALLERY.length,
+    activeIndex: galleryIdx,
+    onStep: selectPhoto,
+    intervalMs: GALLERY_AUTO_MS
+  });
+
+  const activePhoto = AUTHENTIC_GALLERY[galleryIdx];
+
   return (
     <>
       {/* Operating History / Experience */}
-      <section id="experience" className="border-t border-slate-800/80 bg-[#05080d] py-24">
+      <section id="experience" className="relative z-10 border-t border-slate-800/80 bg-[#05080d]/20 py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="border-b border-slate-800/80 pb-8">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#26d7c2]">
@@ -147,7 +224,7 @@ export function ExperienceAndCredentials() {
       </section>
 
       {/* Stack Responsibility Matrix */}
-      <section id="stack" className="border-t border-slate-800/80 bg-[#070b12] py-24">
+      <section id="stack" className="relative z-10 border-t border-slate-800/80 bg-[#070b12]/32 py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="border-b border-slate-800/80 pb-8">
             <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#26d7c2]">
@@ -235,68 +312,123 @@ export function ExperienceAndCredentials() {
               ))}
             </div>
 
-            {/* Authentic Unedited Real Photography Strip (Zero AI Modification) */}
-            <div className="mt-12 border-t border-slate-800/80 pt-10">
-              <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            {/* Authentic Unedited Real Photography 2.5s Slideshow Gallery (Zero AI Modification) */}
+            <div
+              ref={galleryRef}
+              {...galleryHoverHandlers}
+              {...galleryTouchHandlers}
+              className="mt-12 touch-pan-y border-t border-slate-800/80 pt-10"
+            >
+              <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                   <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-300">
                     <Camera className="h-3.5 w-3.5" />
-                    <span>AUTHENTIC FIELD &amp; SPEAKING MOMENTS // 100% REAL PHOTOGRAPHY</span>
+                    <span>AUTHENTIC FIELD &amp; SPEAKING MOMENTS // AUTO-SLIDE 2.5S · SWIPE OR CLICK</span>
                   </div>
                   <h3 className="mt-1 text-2xl font-bold text-white">
                     MCIT / DEPI Presentations, Honors &amp; Live Engineering Sessions
                   </h3>
                 </div>
-                <span className="font-mono text-[10.5px] text-slate-400">UNEDITED ORIGINALS · ZERO AI MODIFICATION</span>
+                <CarouselAutoControls
+                  activeIndex={galleryIdx}
+                  total={AUTHENTIC_GALLERY.length}
+                  intervalSec={2.5}
+                  autoPlay={galleryAutoPlay}
+                  isRunning={galleryRunning}
+                  onPrev={() => selectPhoto(galleryIdx - 1, 'prev', true)}
+                  onNext={() => selectPhoto(galleryIdx + 1, 'next', true)}
+                  onToggleAutoPlay={toggleGalleryAutoPlay}
+                  prevAriaLabel="Previous real engineering photo"
+                  nextAriaLabel="Next real engineering photo"
+                />
               </div>
 
-              <div className="grid gap-5 md:grid-cols-3">
-                {[
-                  {
-                    src: '/assets/real/ahmed-mcit-keynote.webp?v=2',
-                    alt: 'Ahmed Elmahdy speaking live at MCIT Digital Egypt Pioneers Initiative podium',
-                    tag: 'KEYNOTE & PRESENTATION',
-                    title: 'MCIT / DEPI Technical Showcase',
-                    caption: 'Speaking live on cloud & DevOps architecture at the Ministry of Communications (Creativa / DEPI).',
-                    pos: 'object-[50%_20%]'
-                  },
-                  {
-                    src: '/assets/real/ahmed-engineering-session.webp',
-                    alt: 'Ahmed Elmahdy during a live engineering and cloud architecture review session',
-                    tag: 'LIVE PLATFORM DELIVERY',
-                    title: 'Production Architecture & Review',
-                    caption: 'Hands-on Kubernetes, Terraform IaC, and multi-environment cloud engineering operations.',
-                    pos: 'object-[50%_22%]'
-                  },
-                  {
-                    src: '/assets/real/ahmed-mcit-certificate.webp',
-                    alt: 'Ahmed Elmahdy receiving official MCIT DEPI DevOps certification',
-                    tag: 'OFFICIAL RECOGNITION',
-                    title: 'DEPI / MCIT DevOps Honors',
-                    caption: 'Official DevOps Engineer & Team Leader recognition under the Ministry of Communications (MCIT).',
-                    pos: 'object-[50%_15%]'
-                  }
-                ].map((photo) => (
-                  <div key={photo.src} className="carbon-panel group overflow-hidden">
-                    <div className="relative overflow-hidden border-b border-slate-800 bg-[#05080d]">
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        loading="lazy"
-                        decoding="async"
-                        className={`aspect-[16/10] w-full object-cover ${photo.pos} transition duration-500 group-hover:scale-[1.03]`}
+              <div className="grid items-stretch gap-5 lg:grid-cols-12">
+                {/* Active Featured Photo Spotlight */}
+                <div className="carbon-panel no-card-hover relative flex flex-col justify-between overflow-hidden lg:col-span-7">
+                  <AutoProgressBar
+                    activeKey={activePhoto.src}
+                    isRunning={galleryRunning}
+                    durationSec={GALLERY_AUTO_MS / 1000}
+                    accentColor="#10b981"
+                    className="absolute left-0 right-0 top-0 z-20"
+                  />
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800 bg-[#05080d]">
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={activePhoto.src}
+                        src={activePhoto.src}
+                        alt={activePhoto.alt}
+                        initial={{ opacity: 0.25, scale: 1.03 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0.25 }}
+                        transition={{ duration: 0.35 }}
+                        className={`h-full w-full object-cover ${activePhoto.pos}`}
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/80 via-transparent to-transparent" />
-                      <span className="absolute bottom-2.5 left-3 border border-emerald-400/45 bg-[#05080d]/85 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-emerald-300 backdrop-blur">
-                        {photo.tag}
+                    </AnimatePresence>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/90 via-transparent to-transparent" />
+                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+                      <span className="border border-emerald-400/45 bg-[#05080d]/85 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-emerald-300 backdrop-blur">
+                        {activePhoto.tag}
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-300">
+                        0{galleryIdx + 1} / 0{AUTHENTIC_GALLERY.length} · UNEDITED ORIGINAL
                       </span>
                     </div>
-                    <div className="p-4">
-                      <h4 className="text-sm font-bold text-white">{photo.title}</h4>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-300">{photo.caption}</p>
-                    </div>
                   </div>
-                ))}
+                  <div className="p-5">
+                    <h4 className="text-lg font-bold text-white">{activePhoto.title}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-300">{activePhoto.caption}</p>
+                  </div>
+                </div>
+
+                {/* Clickable 5-Photo Moment Selector Matrix */}
+                <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+                  {AUTHENTIC_GALLERY.map((photo, idx) => {
+                    const isActive = idx === galleryIdx;
+                    const isFeaturedThumb = idx === 0;
+                    return (
+                      <button
+                        key={photo.src}
+                        type="button"
+                        onClick={() => selectPhoto(idx, idx >= galleryIdx ? 'next' : 'prev', true)}
+                        className={`carbon-tile group relative overflow-hidden border text-left transition ${
+                          isFeaturedThumb ? 'col-span-2' : ''
+                        } ${
+                          isActive
+                            ? 'border-[#26d7c2] bg-[#26d7c2]/10 shadow-[0_0_24px_rgba(38,215,194,0.18)]'
+                            : 'border-slate-800 bg-[#05080d]/90 opacity-75 hover:border-slate-600 hover:opacity-100'
+                        }`}
+                      >
+                        <div className={`relative w-full overflow-hidden ${isFeaturedThumb ? 'aspect-[16/7]' : 'aspect-[16/10]'}`}>
+                          <img
+                            src={photo.src}
+                            alt={photo.alt}
+                            loading="lazy"
+                            decoding="async"
+                            className={`h-full w-full object-cover ${photo.pos} transition duration-300 group-hover:scale-105`}
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/90 via-transparent to-transparent" />
+                          <span
+                            className={`absolute right-2 top-2 border px-1.5 py-0.5 font-mono text-[9px] font-semibold ${
+                              isActive
+                                ? 'border-[#26d7c2]/70 bg-[#05080d]/90 text-[#26d7c2]'
+                                : 'border-slate-700 bg-[#05080d]/80 text-slate-400'
+                            }`}
+                          >
+                            0{idx + 1}
+                          </span>
+                        </div>
+                        <div className="p-2.5">
+                          <div className="truncate font-mono text-[9.5px] tracking-wider text-emerald-300">
+                            {photo.tag}
+                          </div>
+                          <div className="mt-0.5 truncate text-xs font-semibold text-white">{photo.title}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 

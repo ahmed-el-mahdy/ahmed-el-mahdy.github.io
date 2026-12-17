@@ -1,20 +1,43 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, ExternalLink, GitCompareArrows, Layers, Shield, ShieldCheck, Server } from 'lucide-react';
 import { MOSADAD_ARCH_NODES, MOSADAD_BEFORE_AFTER, MOSADAD_MIGRATION_PHASES } from '../data/profileData';
+import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
+import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { MosadadInfographic } from './PortfolioInfographics';
 import { PlatformPreviewCarousel } from './PlatformPreviewCarousel';
 
+const ARCH_AUTO_MS = 3500;
+
 export function MosadadCaseStudy() {
-  const [selectedNodeId, setSelectedNodeId] = useState<string>('aks');
+  const [selectedIdx, setSelectedIdx] = useState<number>(0);
   const [securityMode, setSecurityMode] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<'architecture' | 'migration' | 'hardening'>('architecture');
+  const slideDirRef = useRef<'prev' | 'next'>('next');
 
-  const selectedNode = MOSADAD_ARCH_NODES.find((n) => n.id === selectedNodeId) ?? MOSADAD_ARCH_NODES[3];
+  const selectedNode = MOSADAD_ARCH_NODES[selectedIdx] ?? MOSADAD_ARCH_NODES[0];
+
+  const selectNode = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
+    const total = MOSADAD_ARCH_NODES.length;
+    const bounded = (nextIdx + total) % total;
+    slideDirRef.current = direction;
+    setSelectedIdx(bounded);
+    if (isUserInitiated) {
+      missionAudio.playTopologyNode(bounded);
+    }
+  }, []);
+
+  const { containerRef, autoPlay, isRunning, toggleAutoPlay, hoverHandlers, touchHandlers } = useAutoCarousel({
+    total: MOSADAD_ARCH_NODES.length,
+    activeIndex: selectedIdx,
+    onStep: selectNode,
+    intervalMs: ARCH_AUTO_MS,
+    enabled: activeTab === 'architecture'
+  });
 
   return (
-    <section id="mosadad" className="relative border-t border-slate-800/80 bg-[#070b12] bg-carbon-grid py-24">
+    <section id="mosadad" className="relative z-10 border-t border-slate-800/80 bg-[#070b12]/32 py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 border-b border-slate-800/80 pb-8 lg:flex-row lg:items-end">
@@ -121,46 +144,62 @@ export function MosadadCaseStudy() {
         <PlatformPreviewCarousel />
 
         {activeTab === 'architecture' ? (
-          <div className="mt-8 grid gap-6 lg:grid-cols-12">
+          <div
+            ref={containerRef}
+            {...hoverHandlers}
+            {...touchHandlers}
+            className="mt-8 grid gap-6 touch-pan-y lg:grid-cols-12"
+          >
             {/* Left Interactive Clickable System Topology */}
             <div className="carbon-panel p-6 lg:col-span-7">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                 <div>
                   <div className="font-mono text-[11px] uppercase tracking-widest text-slate-400">
-                    INTERACTIVE SYSTEM ARCHITECTURE // CLICK ANY NODE
+                    INTERACTIVE SYSTEM ARCHITECTURE // AUTO-SWEEP 3.5S · SWIPE OR CLICK
                   </div>
                   <div className="mt-0.5 text-sm font-semibold text-white">
                     UAE Traffic Feeds → Portals → APIM/WAF → AKS Core → Bank Wallets
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                  setSecurityMode((s) => !s);
-                  missionAudio.playCue('security');
-                }}
-                  className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-xs transition ${
-                    securityMode
-                      ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-300'
-                      : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {securityMode ? <ShieldCheck className="h-4 w-4" /> : <Shield className="h-4 w-4" />}
-                  <span>Security Layer: {securityMode ? 'ON' : 'OFF'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <CarouselAutoControls
+                    activeIndex={selectedIdx}
+                    total={MOSADAD_ARCH_NODES.length}
+                    intervalSec={3.5}
+                    autoPlay={autoPlay}
+                    isRunning={isRunning}
+                    onPrev={() => selectNode(selectedIdx - 1, 'prev', true)}
+                    onNext={() => selectNode(selectedIdx + 1, 'next', true)}
+                    onToggleAutoPlay={toggleAutoPlay}
+                    prevAriaLabel="Inspect previous architecture node"
+                    nextAriaLabel="Inspect next architecture node"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSecurityMode((s) => !s);
+                      missionAudio.playCue('security');
+                    }}
+                    className={`inline-flex h-8 items-center gap-1.5 border px-2.5 font-mono text-[11px] transition ${
+                      securityMode
+                        ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-300'
+                        : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {securityMode ? <ShieldCheck className="h-3.5 w-3.5" /> : <Shield className="h-3.5 w-3.5" />}
+                    <span>Security: {securityMode ? 'ON' : 'OFF'}</span>
+                  </button>
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {MOSADAD_ARCH_NODES.map((node, index) => {
-                  const isSelected = node.id === selectedNode.id;
+                  const isSelected = index === selectedIdx;
                   return (
                     <button
                       key={node.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedNodeId(node.id);
-                        missionAudio.playTopologyNode(index);
-                      }}
+                      onClick={() => selectNode(index, index >= selectedIdx ? 'next' : 'prev', true)}
                       className={`carbon-tile group relative flex flex-col justify-between border p-4 text-left transition ${
                         isSelected
                           ? 'border-[#26d7c2] bg-[#26d7c2]/10 shadow-[0_0_25px_rgba(38,215,194,0.14)]'
@@ -216,62 +255,71 @@ export function MosadadCaseStudy() {
             </div>
 
             {/* Right Selected Node Inspector */}
-            <motion.div
-              key={`${selectedNode.id}-${securityMode}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="carbon-panel flex flex-col justify-between p-6 lg:col-span-5"
-            >
-              <div className="space-y-5">
-                <div className="border-b border-slate-800 pb-4">
-                  <div className="font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
-                    NODE INSPECTOR // {selectedNode.category}
+            <div className="carbon-panel relative flex flex-col justify-between p-6 lg:col-span-5">
+              <AutoProgressBar
+                activeKey={selectedNode.id}
+                isRunning={isRunning}
+                durationSec={ARCH_AUTO_MS / 1000}
+                className="absolute left-0 right-0 top-0 z-10"
+              />
+              <motion.div
+                key={`${selectedNode.id}-${securityMode}`}
+                initial={{ opacity: 0, x: slideDirRef.current === 'next' ? 14 : -14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.25 }}
+                className="flex h-full flex-col justify-between"
+              >
+                <div className="space-y-5">
+                  <div className="border-b border-slate-800 pb-4">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
+                      <span>NODE INSPECTOR // {selectedNode.category}</span>
+                      <span className="text-slate-400">0{selectedIdx + 1} / 0{MOSADAD_ARCH_NODES.length}</span>
+                    </div>
+                    <h3 className="mt-1 text-2xl font-bold text-white">{selectedNode.label}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{selectedNode.summary}</p>
                   </div>
-                  <h3 className="mt-1 text-2xl font-bold text-white">{selectedNode.label}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">{selectedNode.summary}</p>
+
+                  <div>
+                    <div className="mb-2.5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-sky-300">
+                      <Layers className="h-4 w-4" />
+                      <span>Engineering Implementation</span>
+                    </div>
+                    <ul className="space-y-2">
+                      {selectedNode.specs.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5 text-sm text-slate-300">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#26d7c2]" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div
+                    className={`border p-4 transition ${
+                      securityMode
+                        ? 'border-emerald-500/40 bg-emerald-500/10'
+                        : 'border-slate-800 bg-slate-900/50 opacity-75'
+                    }`}
+                  >
+                    <div className="mb-2 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-emerald-300">
+                      <ShieldCheck className="h-4 w-4" />
+                      <span>Verified Security &amp; Compliance Controls</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {selectedNode.securityControls.map((ctrl) => (
+                        <li key={ctrl} className="font-mono text-xs leading-relaxed text-emerald-100/90">
+                          → {ctrl}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
 
-                <div>
-                  <div className="mb-2.5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-sky-300">
-                    <Layers className="h-4 w-4" />
-                    <span>Engineering Implementation</span>
-                  </div>
-                  <ul className="space-y-2">
-                    {selectedNode.specs.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-sm text-slate-300">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#26d7c2]" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="mt-6 border-t border-slate-800 pt-4 font-mono text-[11px] text-slate-400">
+                  Governance: UAE North &amp; Central Policy · SOC 2 Certification Roadmap → ISO 27001 Readiness · UAE PDPL (Law 45/2021) · CyRAACS Engagement
                 </div>
-
-                <div
-                  className={`border p-4 transition ${
-                    securityMode
-                      ? 'border-emerald-500/40 bg-emerald-500/10'
-                      : 'border-slate-800 bg-slate-900/50 opacity-75'
-                  }`}
-                >
-                  <div className="mb-2 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-emerald-300">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>Verified Security &amp; Compliance Controls</span>
-                  </div>
-                  <ul className="space-y-1.5">
-                    {selectedNode.securityControls.map((ctrl) => (
-                      <li key={ctrl} className="font-mono text-xs leading-relaxed text-emerald-100/90">
-                        → {ctrl}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="mt-6 border-t border-slate-800 pt-4 font-mono text-[11px] text-slate-400">
-                Governance: UAE North &amp; Central Policy · SOC 2 Certification Roadmap → ISO 27001 Readiness · UAE PDPL (Law 45/2021) · CyRAACS Engagement
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           </div>
         ) : activeTab === 'migration' ? (
           <div className="mt-8 space-y-6">

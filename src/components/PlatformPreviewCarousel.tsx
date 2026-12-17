@@ -1,6 +1,9 @@
-import { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Globe, Layers, Lock, ShieldCheck, Terminal } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { ExternalLink, Globe, Layers, Lock, ShieldCheck, Terminal } from 'lucide-react';
+import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
+import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 
 interface PlatformSlide {
   id: string;
@@ -16,6 +19,8 @@ interface PlatformSlide {
   rows: { label: string; status: string; meta: string }[];
   footerNote: string;
 }
+
+const AUTO_ADVANCE_MS = 3500;
 
 const PLATFORM_TRIAL_SLIDES: PlatformSlide[] = [
   {
@@ -112,63 +117,126 @@ const PLATFORM_TRIAL_SLIDES: PlatformSlide[] = [
 
 export function PlatformPreviewCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const isProgrammaticScrollRef = useRef(false);
+  const scrollTimerRef = useRef<number | null>(null);
+  const mouseDragRef = useRef<{ x: number; y: number; startIdx: number } | null>(null);
+
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const scrollToSlide = (nextIdx: number, direction: 'prev' | 'next') => {
-    const clamped = (nextIdx + PLATFORM_TRIAL_SLIDES.length) % PLATFORM_TRIAL_SLIDES.length;
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Scroll horizontally inside trackRef ONLY so vertical window scroll position never jumps on auto-advance
+  const scrollToSlide = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
+    const total = PLATFORM_TRIAL_SLIDES.length;
+    const clamped = (nextIdx + total) % total;
     setActiveIndex(clamped);
-    missionAudio.playCarouselStep(clamped, direction);
-    if (trackRef.current) {
-      const child = trackRef.current.children[clamped] as HTMLElement | undefined;
-      child?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+
+    if (isUserInitiated) {
+      missionAudio.playCarouselStep(clamped, direction);
     }
-  };
+
+    const track = trackRef.current;
+    if (!track) return;
+    const child = track.children[clamped] as HTMLElement | undefined;
+    if (!child) return;
+
+    isProgrammaticScrollRef.current = true;
+    const trackRect = track.getBoundingClientRect();
+    const childRect = child.getBoundingClientRect();
+    const targetLeft = Math.max(0, track.scrollLeft + (childRect.left - trackRect.left));
+    track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+    scrollTimerRef.current = window.setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+      scrollTimerRef.current = null;
+    }, 520);
+  }, []);
+
+  const { containerRef, autoPlay, isRunning, toggleAutoPlay, hoverHandlers, touchHandlers } = useAutoCarousel({
+    total: PLATFORM_TRIAL_SLIDES.length,
+    activeIndex,
+    onStep: scrollToSlide,
+    intervalMs: AUTO_ADVANCE_MS
+  });
 
   const handleTrackScroll = () => {
-    if (!trackRef.current) return;
-    const { scrollLeft, clientWidth } = trackRef.current;
-    if (clientWidth <= 0) return;
-    const idx = Math.round(scrollLeft / (clientWidth * 0.86));
-    const bounded = Math.max(0, Math.min(PLATFORM_TRIAL_SLIDES.length - 1, idx));
-    if (bounded !== activeIndex) {
-      setActiveIndex(bounded);
+    const track = trackRef.current;
+    if (!track || isProgrammaticScrollRef.current) return;
+    const trackRect = track.getBoundingClientRect();
+    let closestIdx = 0;
+    let closestDist = Infinity;
+
+    Array.from(track.children).forEach((child, idx) => {
+      const dist = Math.abs((child as HTMLElement).getBoundingClientRect().left - trackRect.left);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+
+    if (closestIdx !== activeIndex) {
+      setActiveIndex(closestIdx);
     }
   };
 
+  const handleMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    mouseDragRef.current = { x: e.clientX, y: e.clientY, startIdx: activeIndex };
+  };
+
+  const handleMouseUp = (e: MouseEvent<HTMLDivElement>) => {
+    const start = mouseDragRef.current;
+    mouseDragRef.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      const direction: 'prev' | 'next' = dx < 0 ? 'next' : 'prev';
+      scrollToSlide(start.startIdx + (direction === 'next' ? 1 : -1), direction, true);
+    }
+  };
+
+  const activeSlide = PLATFORM_TRIAL_SLIDES[activeIndex];
+
   return (
-    <div className="carbon-panel no-card-hover mt-8 p-5 sm:p-6">
+    <div
+      ref={containerRef}
+      {...hoverHandlers}
+      className="carbon-panel no-card-hover mt-8 p-5 sm:p-6"
+    >
       <div className="flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center">
         <div>
           <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#26d7c2]">
             <Globe className="h-3.5 w-3.5" />
-            <span>INTERACTIVE PLATFORM TRIAL // SCROLL LEFT &amp; RIGHT TO EXPLORE INTERFACES</span>
+            <span>INTERACTIVE PLATFORM TRIAL // AUTO-PLAY 3.5S · SWIPE OR USE ARROWS</span>
           </div>
           <h3 className="mt-1 text-lg font-bold text-white sm:text-xl">
             Browse Landing Pages &amp; Production Portal Views (Mosadad &amp; ActionAI)
           </h3>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => scrollToSlide(activeIndex - 1, 'prev')}
-            aria-label="Scroll to previous platform interface"
-            className="carbon-tile inline-flex h-9 w-9 items-center justify-center border border-slate-700 bg-[#05080d] text-slate-200 transition hover:border-[#26d7c2] hover:text-[#26d7c2]"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <span className="min-w-[54px] text-center font-mono text-xs text-slate-300">
-            0{activeIndex + 1} / 0{PLATFORM_TRIAL_SLIDES.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => scrollToSlide(activeIndex + 1, 'next')}
-            aria-label="Scroll to next platform interface"
-            className="carbon-tile inline-flex h-9 w-9 items-center justify-center border border-slate-700 bg-[#05080d] text-slate-200 transition hover:border-[#26d7c2] hover:text-[#26d7c2]"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+        <CarouselAutoControls
+          activeIndex={activeIndex}
+          total={PLATFORM_TRIAL_SLIDES.length}
+          intervalSec={3.5}
+          autoPlay={autoPlay}
+          isRunning={isRunning}
+          onPrev={() => scrollToSlide(activeIndex - 1, 'prev', true)}
+          onNext={() => scrollToSlide(activeIndex + 1, 'next', true)}
+          onToggleAutoPlay={toggleAutoPlay}
+          prevAriaLabel="Scroll to previous platform interface"
+          nextAriaLabel="Scroll to next platform interface"
+        />
       </div>
 
       {/* Quick Interface Jump Pills */}
@@ -179,7 +247,7 @@ export function PlatformPreviewCarousel() {
             <button
               key={s.id}
               type="button"
-              onClick={() => scrollToSlide(idx, idx >= activeIndex ? 'next' : 'prev')}
+              onClick={() => scrollToSlide(idx, idx >= activeIndex ? 'next' : 'prev', true)}
               className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] transition ${
                 isCurrent
                   ? 'border-[#26d7c2] bg-[#26d7c2]/15 font-semibold text-[#26d7c2]'
@@ -187,17 +255,41 @@ export function PlatformPreviewCarousel() {
               }`}
             >
               <img src={s.logo} alt={s.logoAlt} className="h-3.5 w-3.5 object-contain" />
-              <span>0{idx + 1} · {s.id === 'mosadad-landing' ? 'Mosadad.org' : s.id === 'mosadad-entity-portal' ? 'Entity Portal' : s.id === 'mosadad-admin-portal' ? 'Admin Portal' : 'ActionAI APIM'}</span>
+              <span>
+                0{idx + 1} ·{' '}
+                {s.id === 'mosadad-landing'
+                  ? 'Mosadad.org'
+                  : s.id === 'mosadad-entity-portal'
+                    ? 'Entity Portal'
+                    : s.id === 'mosadad-admin-portal'
+                      ? 'Admin Portal'
+                      : 'ActionAI APIM'}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* Horizontally Scrollable Browser-Frame Carousel */}
+      {/* Sleek 5-Second Auto-Advance Progress Indicator */}
+      <AutoProgressBar
+        activeKey={activeIndex}
+        isRunning={isRunning}
+        durationSec={AUTO_ADVANCE_MS / 1000}
+        accentColor={activeSlide.accent}
+        className="mt-4"
+      />
+
+      {/* Horizontally Scrollable & Touch-Swipeable Browser-Frame Carousel */}
       <div
         ref={trackRef}
         onScroll={handleTrackScroll}
-        className="mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3 scroll-smooth"
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={() => {
+          mouseDragRef.current = null;
+        }}
+        {...touchHandlers}
+        className="relative mt-3 flex cursor-grab snap-x snap-mandatory gap-5 overflow-x-auto pb-3 scroll-smooth touch-pan-x touch-pan-y select-none active:cursor-grabbing"
       >
         {PLATFORM_TRIAL_SLIDES.map((slide) => (
           <div

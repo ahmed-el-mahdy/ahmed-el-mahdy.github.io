@@ -1,16 +1,38 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, GitBranch, Shield, Workflow } from 'lucide-react';
 import { ACTIONAI_PIPELINE_STAGES } from '../data/profileData';
+import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
+import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { ActionAIInfographic } from './PortfolioInfographics';
 
+const PIPELINE_AUTO_MS = 4000;
+
 export function ActionAICaseStudy() {
-  const [selectedIdx, setSelectedIdx] = useState(1);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const slideDirRef = useRef<'prev' | 'next'>('next');
   const stage = ACTIONAI_PIPELINE_STAGES[selectedIdx];
 
+  const selectStage = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
+    const total = ACTIONAI_PIPELINE_STAGES.length;
+    const bounded = (nextIdx + total) % total;
+    slideDirRef.current = direction;
+    setSelectedIdx(bounded);
+    if (isUserInitiated) {
+      missionAudio.playPipelineStage(bounded);
+    }
+  }, []);
+
+  const { containerRef, autoPlay, isRunning, toggleAutoPlay, hoverHandlers, touchHandlers } = useAutoCarousel({
+    total: ACTIONAI_PIPELINE_STAGES.length,
+    activeIndex: selectedIdx,
+    onStep: selectStage,
+    intervalMs: PIPELINE_AUTO_MS
+  });
+
   return (
-    <section id="actionai" className="border-t border-slate-800/80 bg-[#05080d] py-24">
+    <section id="actionai" className="relative z-10 border-t border-slate-800/80 bg-[#05080d]/20 py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 border-b border-slate-800/80 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-3xl space-y-3">
@@ -43,14 +65,30 @@ export function ActionAICaseStudy() {
         <ActionAIInfographic />
 
         {/* Interactive 10-Stage DevSecOps Pipeline Explorer */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
+        <div
+          ref={containerRef}
+          {...hoverHandlers}
+          {...touchHandlers}
+          className="mt-8 grid gap-6 touch-pan-y lg:grid-cols-12"
+        >
           <div className="lg:col-span-7">
-            <div className="mb-3 flex items-center justify-between font-mono text-xs uppercase tracking-widest text-slate-400">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase tracking-widest text-slate-400">
               <span className="flex items-center gap-2">
                 <Workflow className="h-4 w-4 text-[#26d7c2]" />
-                <span>Interactive 10-Stage DevSecOps Pipeline — Click Any Job</span>
+                <span>Interactive 10-Stage DevSecOps Pipeline — Auto-Sweep 4s · 10/10 Automated</span>
               </span>
-              <span className="text-emerald-400">10 / 10 AUTOMATED</span>
+              <CarouselAutoControls
+                activeIndex={selectedIdx}
+                total={ACTIONAI_PIPELINE_STAGES.length}
+                intervalSec={4}
+                autoPlay={autoPlay}
+                isRunning={isRunning}
+                onPrev={() => selectStage(selectedIdx - 1, 'prev', true)}
+                onNext={() => selectStage(selectedIdx + 1, 'next', true)}
+                onToggleAutoPlay={toggleAutoPlay}
+                prevAriaLabel="Inspect previous pipeline job"
+                nextAriaLabel="Inspect next pipeline job"
+              />
             </div>
 
             <div className="grid gap-2 sm:grid-cols-2">
@@ -60,10 +98,7 @@ export function ActionAICaseStudy() {
                   <button
                     key={item.step}
                     type="button"
-                    onClick={() => {
-                      setSelectedIdx(idx);
-                      missionAudio.playPipelineStage(idx);
-                    }}
+                    onClick={() => selectStage(idx, idx >= selectedIdx ? 'next' : 'prev', true)}
                     className={`carbon-tile flex items-center justify-between border px-3.5 py-3 text-left transition ${
                       active
                         ? 'border-[#26d7c2] bg-[#26d7c2]/15 text-white'
@@ -83,58 +118,66 @@ export function ActionAICaseStudy() {
             </div>
           </div>
 
-          <motion.div
-            key={stage.step}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className="carbon-panel flex flex-col justify-between p-6 lg:col-span-5"
-          >
-            <div className="space-y-5">
-              <div className="border-b border-slate-800 pb-4">
-                <div className="font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
-                  STAGE {stage.step} / 10 // {stage.tool}
+          <div className="carbon-panel relative flex flex-col justify-between p-6 lg:col-span-5">
+            <AutoProgressBar
+              activeKey={stage.step}
+              isRunning={isRunning}
+              durationSec={PIPELINE_AUTO_MS / 1000}
+              className="absolute left-0 right-0 top-0 z-10"
+            />
+            <motion.div
+              key={stage.step}
+              initial={{ opacity: 0, x: slideDirRef.current === 'next' ? 14 : -14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.25 }}
+              className="flex h-full flex-col justify-between"
+            >
+              <div className="space-y-5">
+                <div className="border-b border-slate-800 pb-4">
+                  <div className="font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
+                    STAGE {stage.step} / 10 // {stage.tool}
+                  </div>
+                  <h3 className="mt-1 text-2xl font-bold text-white">{stage.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">{stage.summary}</p>
                 </div>
-                <h3 className="mt-1 text-2xl font-bold text-white">{stage.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">{stage.summary}</p>
+
+                <div>
+                  <div className="mb-2.5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-emerald-300">
+                    <Shield className="h-4 w-4" />
+                    <span>Implemented Security &amp; Reliability Controls</span>
+                  </div>
+                  <ul className="space-y-2">
+                    {stage.controls.map((c) => (
+                      <li key={c} className="flex items-start gap-2 text-sm text-slate-200">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                        <span>{c}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="border border-slate-800 bg-[#05080d] p-4">
+                  <div className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-sky-300">
+                    <GitBranch className="h-3.5 w-3.5" />
+                    <span>Surrounding Platform Stack Integrated Into</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+                    {['Argo CD App-of-Apps', 'Helm Umbrella Charts', 'Strimzi Kafka (KRaft)', 'mTLS', 'Azure Key Vault', 'Azure APIM', 'Headlamp', 'Modular Terraform'].map(
+                      (tech) => (
+                        <span key={tech} className="border border-slate-800 bg-slate-900 px-2 py-0.5">
+                          {tech}
+                        </span>
+                      )
+                    )}
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <div className="mb-2.5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-emerald-300">
-                  <Shield className="h-4 w-4" />
-                  <span>Implemented Security &amp; Reliability Controls</span>
-                </div>
-                <ul className="space-y-2">
-                  {stage.controls.map((c) => (
-                    <li key={c} className="flex items-start gap-2 text-sm text-slate-200">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                      <span>{c}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-6 border-t border-slate-800 pt-3 font-mono text-[11px] text-slate-400">
+                Deliverables: Repo creation · ConfigMaps &amp; env vars · Key Vault secret injection · Swagger/APIM · Dev/QA/Staging verification
               </div>
-
-              <div className="border border-slate-800 bg-[#05080d] p-4">
-                <div className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-sky-300">
-                  <GitBranch className="h-3.5 w-3.5" />
-                  <span>Surrounding Platform Stack Integrated Into</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
-                  {['Argo CD App-of-Apps', 'Helm Umbrella Charts', 'Strimzi Kafka (KRaft)', 'mTLS', 'Azure Key Vault', 'Azure APIM', 'Headlamp', 'Modular Terraform'].map(
-                    (tech) => (
-                      <span key={tech} className="border border-slate-800 bg-slate-900 px-2 py-0.5">
-                        {tech}
-                      </span>
-                    )
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 border-t border-slate-800 pt-3 font-mono text-[11px] text-slate-400">
-              Deliverables: Repo creation · ConfigMaps &amp; env vars · Key Vault secret injection · Swagger/APIM · Dev/QA/Staging verification
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>
