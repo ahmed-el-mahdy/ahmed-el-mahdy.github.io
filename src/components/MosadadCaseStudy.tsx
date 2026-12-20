@@ -1,12 +1,15 @@
 import { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, ExternalLink, GitCompareArrows, Layers, Shield, ShieldCheck, Server } from 'lucide-react';
-import { MOSADAD_ARCH_NODES, MOSADAD_BEFORE_AFTER, MOSADAD_MIGRATION_PHASES } from '../data/profileData';
+import { ArrowRight, CheckCircle2, ExternalLink, Layers, Shield, ShieldCheck, Server } from 'lucide-react';
+import { MOSADAD_ARCH_NODES } from '../data/profileData';
 import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
 import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { MosadadInfographic } from './PortfolioInfographics';
 import { PlatformPreviewCarousel } from './PlatformPreviewCarousel';
+import { MosadadVisualSummary } from './VisualOverviewStrip';
+import { ArchNodeMiniDiagram } from './ArchNodeMiniDiagram';
+import { MosadadBeforeAfterVisual, MosadadMigrationVisual } from './MosadadTabsInfographics';
 
 const ARCH_AUTO_MS = 3000;
 
@@ -39,44 +42,54 @@ export function MosadadCaseStudy() {
   return (
     <section id="mosadad" className="relative z-10 border-t border-slate-800/80 bg-[#070b12]/32 py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col justify-between gap-6 border-b border-slate-800/80 pb-8 lg:flex-row lg:items-end">
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2.5 border border-[#26d7c2]/40 bg-[#26d7c2]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#26d7c2]">
-              <img src="/assets/companies/mosadad-logo-mark-white.svg" alt="Mosadad official logo" className="h-4 w-4 object-contain" />
-              <span>FLAGSHIP CASE STUDY 01 // PRIMARY OWNERSHIP</span>
+        {/* Section Header (Visual-first, low clutter) */}
+        <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-6">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="max-w-3xl space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#26d7c2]/40 bg-[#26d7c2]/10 px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#26d7c2]">
+                <img src="/assets/companies/mosadad-logo-mark-white.svg" alt="Mosadad official logo" className="h-4 w-4 rounded-sm bg-[#161513] p-0.5 object-contain" />
+                <span>Flagship Case Study · Primary Ownership</span>
+              </div>
+              <h2 className="text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
+                Mosadad Platform <span className="text-[#26d7c2]">· UAE Motor Recovery Infrastructure</span>
+              </h2>
             </div>
-            <h2 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
-              <span className="block">Mosadad Platform</span>
-              <span className="mt-1 block text-2xl font-semibold text-[#26d7c2] sm:text-3xl">
-                UAE National Motor Recovery Infrastructure
-              </span>
-            </h2>
-            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+
+            <a
+              href="https://mosadad.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-[#26d7c2] hover:text-[#26d7c2]"
+            >
+              <span>mosadad.org</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <p className="text-sm text-slate-300">
+            Full cross-subscription Azure migration across 4 environments with zero downtime and zero IaC drift.
+          </p>
+          <details className="group">
+            <summary className="cursor-pointer list-none text-xs font-medium text-[#26d7c2] hover:underline">
+              + Read full background summary
+            </summary>
+            <p className="mt-2 max-w-2xl rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm leading-relaxed text-slate-300">
               Supported by <strong className="text-white">Hub71</strong> and operating in the{' '}
               <strong className="text-white">CBUAE Regulatory Sandbox</strong> (&ldquo;Don&apos;t chase. Settle.&rdquo;).
               Inherited the Azure cloud platform with <strong className="text-[#26d7c2]">zero documentation</strong> — executed a
               full <strong className="text-white">cross-subscription Azure migration (same Entra tenant)</strong> across all 4
               environments (<code className="text-sky-300">DEV → QA → STAGING → PROD</code>) via{' '}
               <code className="text-sky-300">iac</code> (Terraform) &amp; <code className="text-sky-300">k8s-manifests</code>,
-              achieving <strong className="text-white">100% functional parity</strong>, <strong className="text-white">0 staging IaC drift</strong>, and directly driving the security compliance integration &amp; remediation roadmap toward <strong className="text-white">SOC 2 certification &amp; ISO 27001 readiness</strong> (with zero downtime).
+              achieving <strong className="text-white">100% functional parity</strong>, <strong className="text-white">0 staging IaC drift</strong>, and directly driving the security compliance integration &amp; remediation roadmap toward <strong className="text-white">SOC 2 certification &amp; ISO 27001 readiness</strong>.
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="https://mosadad.org"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-slate-700 bg-slate-900/90 px-4 py-2 font-mono text-xs text-slate-200 transition hover:border-[#26d7c2] hover:text-[#26d7c2]"
-            >
-              <span>mosadad.org</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          </div>
+          </details>
         </div>
 
-        {/* Verified Delivery Evidence Strip */}
+        {/* Visual 4-Step Story Infographic */}
+        <div className="mt-8">
+          <MosadadVisualSummary />
+        </div>
+
+        {/* Verified Delivery Evidence Strip (with warm reflection sheen + subtle hover lift) */}
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
             { k: '7 + 2', v: '.NET 8 Services + Angular Portals' },
@@ -85,12 +98,23 @@ export function MosadadCaseStudy() {
             { k: '91,724', v: 'Blobs Migrated (Staging2)' },
             { k: '35 / 31 pts', v: 'MEX-167 Staging Security Epic' },
             { k: '30-Day', v: 'VNet Flow Logs + Log Analytics' }
-          ].map((stat) => (
-            <div key={stat.v} className="carbon-panel p-4">
+          ].map((stat, idx) => {
+            const tier = ['sheen-gold', 'sheen-platinum', 'sheen-silver', 'sheen-gold', 'sheen-bronze', 'sheen-platinum'][idx % 6];
+            return (
+            <motion.div
+              key={stat.v}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.34, delay: idx * 0.04 }}
+              whileHover={{ y: -3 }}
+              className={`carbon-panel ${tier} sheen-live sheen-d${idx % 6} p-4`}
+            >
               <div className="font-mono text-xl font-bold text-[#26d7c2]">{stat.k}</div>
               <div className="mt-1 text-xs text-slate-400">{stat.v}</div>
-            </div>
-          ))}
+            </motion.div>
+            );
+          })}
         </div>
 
         {/* Visual Architecture & Migration Infographic */}
@@ -185,7 +209,7 @@ export function MosadadCaseStudy() {
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                 <div>
                   <div className="font-mono text-[11px] uppercase tracking-widest text-slate-400">
-                    INTERACTIVE SYSTEM ARCHITECTURE // AUTO-SWEEP 3S · SWIPE OR CLICK
+                    System Map · Auto 3s · Swipe or Tap
                   </div>
                   <div className="mt-0.5 text-sm font-semibold text-white">
                     UAE Traffic Feeds → Portals → APIM/WAF → AKS Core → Bank Wallets
@@ -258,6 +282,15 @@ export function MosadadCaseStudy() {
                         />
                       </div>
                       <p className="mt-1.5 line-clamp-2 text-xs text-slate-400">{node.summary}</p>
+                      {isSelected && (
+                        <AutoProgressBar
+                          activeKey={node.id}
+                          isRunning={isRunning}
+                          durationSec={ARCH_AUTO_MS / 1000}
+                          accentColor="var(--accent)"
+                          className="absolute bottom-0 left-0 right-0"
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -274,7 +307,7 @@ export function MosadadCaseStudy() {
                     (svc) => (
                       <span
                         key={svc}
-                        className="border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] text-sky-200"
+                        className="carbon-tile cursor-default border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] text-sky-200"
                       >
                         {svc}
                       </span>
@@ -300,14 +333,17 @@ export function MosadadCaseStudy() {
                 className="flex h-full flex-col justify-between"
               >
                 <div className="space-y-5">
-                  <div className="border-b border-slate-800 pb-4">
+                  <div className="border-b border-slate-800 pb-3.5">
                     <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
-                      <span>NODE INSPECTOR // {selectedNode.category}</span>
+                      <span>{selectedNode.category}</span>
                       <span className="text-slate-400">0{selectedIdx + 1} / 0{MOSADAD_ARCH_NODES.length}</span>
                     </div>
                     <h3 className="mt-1 text-2xl font-bold text-white">{selectedNode.label}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{selectedNode.summary}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{selectedNode.summary}</p>
                   </div>
+
+                  {/* Bespoke visual mini-infographic for this node */}
+                  <ArchNodeMiniDiagram nodeId={selectedNode.id} securityMode={securityMode} />
 
                   <div>
                     <div className="mb-2.5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-sky-300">
@@ -352,82 +388,9 @@ export function MosadadCaseStudy() {
             </div>
           </div>
         ) : activeTab === 'migration' ? (
-          <div className="mt-8 space-y-6">
-            <div className="carbon-panel flex flex-col justify-between gap-4 p-6 md:flex-row md:items-center">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#26d7c2]">
-                  <GitCompareArrows className="h-4 w-4" />
-                  <span>AZURE CROSS-SUBSCRIPTION MIGRATION // SAME ENTRA TENANT</span>
-                </div>
-                <h3 className="text-xl font-bold text-white">
-                  Full Terraform IaC Re-Provisioning &amp; Kubernetes Parity Rollout (DEV → QA → STAGING → PROD)
-                </h3>
-                <p className="max-w-3xl text-sm text-slate-300">
-                  Rebuilt every environment cleanly inside target Azure subscriptions using modular Terraform (<code className="text-sky-300">iac</code>)
-                  and declarative Kubernetes manifests (<code className="text-sky-300">k8s-manifests</code>), bringing all four environments live with{' '}
-                  <strong className="text-white">100% functional parity</strong> plus embedded infrastructure, security, and CI/CD workflow upgrades.
-                </p>
-              </div>
-              <div className="shrink-0 border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 font-mono text-xs text-emerald-300">
-                <div>STATUS: 4 / 4 ENVS LIVE</div>
-                <div className="text-[11px] text-emerald-200/80">100% Legacy Parity + Upgrades</div>
-              </div>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {MOSADAD_MIGRATION_PHASES.map((phase) => (
-                <div key={phase.env} className="carbon-panel flex flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                      <span className="border border-[#26d7c2]/50 bg-[#26d7c2]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#26d7c2]">
-                        {phase.env}
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-400">{phase.stage}</span>
-                    </div>
-                    <div className="mt-4 space-y-3 text-sm">
-                      <div>
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-sky-300">Terraform IaC Provisioning</div>
-                        <p className="mt-1 text-slate-300">{phase.iacScope}</p>
-                      </div>
-                      <div>
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-sky-300">Kubernetes &amp; Config Rollout</div>
-                        <p className="mt-1 text-slate-300">{phase.k8sScope}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-4 border-t border-slate-800 pt-3">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">Embedded Upgrades</div>
-                    <ul className="mt-1.5 space-y-1">
-                      {phase.upgrades.map((u) => (
-                        <li key={u} className="flex items-center gap-2 text-xs text-slate-200">
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                          <span>{u}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <MosadadMigrationVisual />
         ) : (
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {MOSADAD_BEFORE_AFTER.map((row) => (
-              <div key={row.area} className="carbon-panel p-6">
-                <div className="font-mono text-xs uppercase tracking-widest text-[#26d7c2]">{row.area}</div>
-                <div className="mt-4 space-y-3">
-                  <div className="border-l-2 border-amber-500/70 bg-amber-500/5 p-3">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-amber-300">BEFORE RECOVERY</div>
-                    <p className="mt-1 text-sm text-slate-300">{row.before}</p>
-                  </div>
-                  <div className="border-l-2 border-emerald-400 bg-emerald-500/10 p-3">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">AFTER STABILIZATION</div>
-                    <p className="mt-1 text-sm text-white">{row.after}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <MosadadBeforeAfterVisual />
         )}
         </motion.div>
       </div>

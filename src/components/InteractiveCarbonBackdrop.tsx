@@ -91,19 +91,26 @@ export function InteractiveCarbonBackdrop() {
       lastRippleY = y;
     };
 
+    const isDarkTheme = () => document.documentElement.classList.contains('dark');
+
     const drawStaticFrame = () => {
       if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
+      const dark = isDarkTheme();
 
       for (let row = 0; row < rows; row++) {
         const y = offsetY + row * STEP;
         for (let col = 0; col < cols; col++) {
           const x = offsetX + col * STEP;
           const isAnchor = col % 4 === 0 && row % 4 === 0;
-          const radius = isAnchor ? 1.45 : 1.15;
-          ctx.fillStyle = isAnchor
-            ? 'rgba(56, 189, 248, 0.27)'
-            : 'rgba(38, 215, 194, 0.21)';
+          const radius = isAnchor ? 1.35 : 1.0;
+          ctx.fillStyle = dark
+            ? isAnchor
+              ? 'rgba(127, 176, 163, 0.22)'
+              : 'rgba(242, 238, 231, 0.11)'
+            : isAnchor
+              ? 'rgba(43, 91, 83, 0.19)'
+              : 'rgba(28, 25, 23, 0.085)';
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, TWO_PI);
           ctx.fill();
@@ -210,21 +217,26 @@ export function InteractiveCarbonBackdrop() {
             }
           }
 
-          const clampedAlpha = alpha > 0.62 ? 0.62 : alpha;
+          const clampedAlpha = alpha > 0.5 ? 0.5 : alpha;
+          const dark = isDarkTheme();
 
           if (boost > 0.02) {
-            const baseR = isAnchor ? 56 : 38;
-            const baseG = isAnchor ? 189 : 215;
-            const baseB = isAnchor ? 248 : 194;
+            const baseR = dark ? (isAnchor ? 127 : 210) : isAnchor ? 43 : 28;
+            const baseG = dark ? (isAnchor ? 176 : 204) : isAnchor ? 91 : 25;
+            const baseB = dark ? (isAnchor ? 163 : 194) : isAnchor ? 83 : 23;
             const tColor = boost > 1 ? 1 : boost;
-            const cr = Math.round(baseR + (72 - baseR) * tColor);
-            const cg = Math.round(baseG + (238 - baseG) * tColor);
-            const cb = Math.round(baseB + (218 - baseB) * tColor);
+            const cr = Math.round(baseR + ((dark ? 155 : 43) - baseR) * tColor);
+            const cg = Math.round(baseG + ((dark ? 196 : 91) - baseG) * tColor);
+            const cb = Math.round(baseB + ((dark ? 185 : 83) - baseB) * tColor);
             ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${clampedAlpha.toFixed(3)})`;
           } else {
-            ctx.fillStyle = isAnchor
-              ? `rgba(56, 189, 248, ${clampedAlpha.toFixed(3)})`
-              : `rgba(38, 215, 194, ${clampedAlpha.toFixed(3)})`;
+            ctx.fillStyle = dark
+              ? isAnchor
+                ? `rgba(127, 176, 163, ${(clampedAlpha * 0.85).toFixed(3)})`
+                : `rgba(242, 238, 231, ${(clampedAlpha * 0.45).toFixed(3)})`
+              : isAnchor
+                ? `rgba(43, 91, 83, ${(clampedAlpha * 0.72).toFixed(3)})`
+                : `rgba(28, 25, 23, ${(clampedAlpha * 0.36).toFixed(3)})`;
           }
 
           ctx.beginPath();
@@ -303,6 +315,16 @@ export function InteractiveCarbonBackdrop() {
       }
     };
 
+    const themeObserver = new MutationObserver(() => {
+      if (!rafId) {
+        drawStaticFrame();
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -311,6 +333,7 @@ export function InteractiveCarbonBackdrop() {
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      themeObserver.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
@@ -329,12 +352,12 @@ export function InteractiveCarbonBackdrop() {
       className="pointer-events-none absolute inset-0 z-0 overflow-clip"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Subtle Atmospheric Multi-Cloud Depth Gradient */}
+        {/* Subtle Warm Editorial Atmospheric Wash */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(960px circle at 85% 12%, rgba(38, 215, 194, 0.065), transparent 62%), radial-gradient(880px circle at 12% 84%, rgba(56, 189, 248, 0.055), transparent 64%)'
+              'radial-gradient(920px circle at 86% 10%, var(--accent-soft), transparent 64%), radial-gradient(840px circle at 12% 84%, var(--accent-warm-soft), transparent 66%)'
           }}
         />
         <canvas ref={canvasRef} className="block h-full w-full" />

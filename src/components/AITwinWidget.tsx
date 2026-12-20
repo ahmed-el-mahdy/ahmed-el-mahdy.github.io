@@ -90,17 +90,29 @@ export function AITwinWidget({ open, onClose }: AITwinWidgetProps) {
       }}
       className="fixed inset-0 z-50 flex items-end justify-end bg-black/60 p-4 backdrop-blur-sm sm:items-center sm:p-6"
     >
-      <div className="carbon-panel no-card-hover flex h-[82vh] w-full max-w-xl flex-col overflow-hidden border-[#26d7c2]/40">
-        <div className="flex items-center justify-between border-b border-slate-800 bg-[#05080d] px-5 py-4">
+      <div className="carbon-panel twin-modal-panel no-card-hover flex h-[82vh] w-full max-w-xl flex-col overflow-hidden">
+        <div
+          className="flex items-center justify-between border-b px-5 py-4"
+          style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+        >
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center border border-[#26d7c2]/50 bg-[#26d7c2]/15 text-[#26d7c2]">
+            <div
+              className="flex h-9 w-9 items-center justify-center rounded-xl border"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent-border)',
+                color: 'var(--accent)'
+              }}
+            >
               <Bot className="h-5 w-5" />
             </div>
             <div>
-              <div className="font-mono text-xs font-semibold tracking-wider text-white">AHMED.OPS // AI TWIN</div>
-              <div className="flex items-center gap-1 font-mono text-[10px] text-emerald-400">
+              <div className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                Ahmed’s AI Twin
+              </div>
+              <div className="flex items-center gap-1 text-[11px]" style={{ color: 'var(--forest)' }}>
                 <ShieldCheck className="h-3 w-3" />
-                <span>Grounded Strictly in Verified Engineering Dossiers</span>
+                <span>Verified engineering dossiers only</span>
               </div>
             </div>
           </div>
@@ -108,22 +120,32 @@ export function AITwinWidget({ open, onClose }: AITwinWidgetProps) {
             type="button"
             onClick={onClose}
             aria-label="Close AI Twin"
-            className="border border-slate-800 p-1.5 text-slate-400 transition hover:border-slate-600 hover:text-white"
+            className="rounded-lg border p-1.5 transition"
+            style={{ borderColor: 'var(--border-hairline)', color: 'var(--ink-muted)' }}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Messages */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="flex-1 space-y-4 overflow-y-auto p-5" style={{ backgroundColor: 'var(--bg-surface)' }}>
           {messages.map((m, idx) => (
             <div key={idx} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
               <div
-                className={`max-w-[90%] border px-4 py-3 text-sm leading-relaxed ${
+                className="max-w-[90%] rounded-xl border px-4 py-3 text-sm leading-relaxed"
+                style={
                   m.role === 'user'
-                    ? 'border-[#26d7c2]/50 bg-[#26d7c2]/15 text-white'
-                    : 'border-slate-800 bg-[#0a0f17] text-slate-200'
-                }`}
+                    ? {
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent-border)',
+                        color: 'var(--ink-primary)'
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-subtle)',
+                        borderColor: 'var(--border-hairline)',
+                        color: 'var(--ink-primary)'
+                      }
+                }
               >
                 {m.text}
                 {m.evidence && (

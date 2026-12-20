@@ -7,7 +7,8 @@ import { missionAudio } from '../utils/ambientAudio';
 import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { CareerEvolutionInfographic } from './PortfolioInfographics';
 
-const GALLERY_AUTO_MS = 2500;
+const GALLERY_AUTO_MS = 3000;
+const REC_AUTO_MS = 3000;
 
 const AUTHENTIC_GALLERY = [
   {
@@ -16,7 +17,8 @@ const AUTHENTIC_GALLERY = [
     tag: 'OFFICIAL ONBOARDING · GERMANY',
     title: 'Hyundai AutoEver Europe GmbH Welcome',
     caption: 'Official onboarding welcome at Hyundai AutoEver Europe GmbH in Germany, contributing to enterprise cloud, DevOps, and platform engineering.',
-    pos: 'object-[50%_22%]'
+    pos: 'object-center',
+    fit: 'contain' as const
   },
   {
     src: '/assets/real/ahmed-mcit-keynote.webp?v=2',
@@ -80,11 +82,21 @@ function HyundaiAutoEverLogo() {
 
 export function ExperienceAndCredentials() {
   const [galleryIdx, setGalleryIdx] = useState(0);
+  const [recIdx, setRecIdx] = useState(0);
 
   const selectPhoto = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
     const total = AUTHENTIC_GALLERY.length;
     const bounded = (nextIdx + total) % total;
     setGalleryIdx(bounded);
+    if (isUserInitiated) {
+      missionAudio.playCarouselStep(bounded, direction);
+    }
+  }, []);
+
+  const selectRec = useCallback((nextIdx: number, direction: 'prev' | 'next', isUserInitiated = true) => {
+    const total = PEER_ENDORSEMENTS.length;
+    const bounded = (nextIdx + total) % total;
+    setRecIdx(bounded);
     if (isUserInitiated) {
       missionAudio.playCarouselStep(bounded, direction);
     }
@@ -104,7 +116,22 @@ export function ExperienceAndCredentials() {
     intervalMs: GALLERY_AUTO_MS
   });
 
+  const {
+    containerRef: recRef,
+    autoPlay: recAutoPlay,
+    isRunning: recRunning,
+    toggleAutoPlay: toggleRecAutoPlay,
+    hoverHandlers: recHoverHandlers,
+    touchHandlers: recTouchHandlers
+  } = useAutoCarousel({
+    total: PEER_ENDORSEMENTS.length,
+    activeIndex: recIdx,
+    onStep: selectRec,
+    intervalMs: REC_AUTO_MS
+  });
+
   const activePhoto = AUTHENTIC_GALLERY[galleryIdx];
+  const activeRec = PEER_ENDORSEMENTS[recIdx] ?? PEER_ENDORSEMENTS[0];
 
   return (
     <>
@@ -124,25 +151,32 @@ export function ExperienceAndCredentials() {
           <CareerEvolutionInfographic />
 
           {/* New Enterprise Chapter Showcase: Joining Hyundai AutoEver Europe GmbH (Germany) */}
-          <div className="carbon-panel mt-10 grid items-stretch overflow-hidden border-sky-400/40 lg:grid-cols-12">
-            <div className="relative overflow-hidden border-b border-slate-800 bg-[#05080d] lg:col-span-5 lg:border-b-0 lg:border-r">
+          <div className="carbon-panel sheen-platinum sheen-live sheen-d0 mt-8 grid items-stretch overflow-hidden lg:grid-cols-12">
+            <div className="relative flex items-center justify-center overflow-hidden border-b border-slate-800 bg-[#161513] lg:col-span-5 lg:border-b-0 lg:border-r">
+              {/* Soft blurred ambient echo fills side margins cleanly */}
+              <img
+                src={HYUNDAI_JOURNEY.image}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-xl"
+              />
               <img
                 src={HYUNDAI_JOURNEY.image}
                 alt="Ahmed Elmahdy welcomed at Hyundai AutoEver Europe GmbH in Germany"
                 loading="lazy"
                 decoding="async"
-                className="aspect-[4/5] w-full object-cover object-[50%_18%] sm:aspect-[16/12] lg:aspect-auto lg:h-full lg:min-h-[420px]"
+                className="relative z-[1] aspect-[3/4] max-h-[430px] w-full object-contain object-center"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/90 via-transparent to-transparent" />
-              <div className="absolute left-4 top-4">
+              <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-[#161513]/75 via-transparent to-transparent" />
+              <div className="photo-overlay-text absolute left-4 top-4 z-[3]">
                 <HyundaiAutoEverLogo />
               </div>
-              <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-sky-200">
-                <span className="inline-flex items-center gap-1.5 border border-sky-400/40 bg-[#05080d]/85 px-2.5 py-1 backdrop-blur">
-                  <MapPin className="h-3 w-3 text-[#26d7c2]" />
+              <div className="photo-overlay-text absolute bottom-3 left-4 right-4 z-[3] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-100">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-500/40 bg-[#161513]/80 px-2.5 py-1 backdrop-blur">
+                  <MapPin className="h-3 w-3 text-[#7fb0a3]" />
                   {HYUNDAI_JOURNEY.location}
                 </span>
-                <span className="border border-emerald-400/40 bg-emerald-500/15 px-2 py-1 text-emerald-300 backdrop-blur">
+                <span className="rounded-full border border-emerald-400/40 bg-[#161513]/80 px-2.5 py-1 text-emerald-200 backdrop-blur">
                   OFFICIAL ONBOARDING
                 </span>
               </div>
@@ -222,64 +256,105 @@ export function ExperienceAndCredentials() {
             </div>
           </div>
 
-          <div className="mt-10 space-y-6">
-            {EXPERIENCE.map((exp) => (
-              <div
-                key={`${exp.company}-${exp.period}`}
-                className={`carbon-panel p-6 sm:p-8 ${exp.featured ? 'border-[#26d7c2]/40' : ''}`}
-              >
-                <div className="flex flex-col justify-between gap-3 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center">
-                  <div className="flex items-start gap-3.5">
-                    {exp.logos && exp.logos.length > 0 && (
-                      <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
-                        {exp.logos.map((logo) => (
-                          <div
-                            key={logo.src}
-                            className={`flex h-11 items-center justify-center border border-slate-700/90 ${
-                              logo.lightBg ? 'bg-white p-0.5' : 'bg-[#05080d] px-2 py-1.5'
-                            } ${logo.wide ? 'min-w-[60px] max-w-[84px]' : 'w-11'}`}
-                          >
-                            <img
-                              src={logo.src}
-                              alt={logo.alt}
-                              loading="lazy"
-                              className={logo.lightBg ? 'h-full w-full object-contain' : 'max-h-7 w-auto max-w-full object-contain'}
-                            />
+          {/* Wide Chronological Experience Timeline (Compact, Ordered, Live Metallic Sheen) */}
+          <div className="relative mt-8 space-y-3 border-l-2 pl-5 sm:pl-7" style={{ borderColor: 'var(--border-hairline)' }}>
+            {EXPERIENCE.filter((exp) => !exp.company.includes('Hyundai AutoEver')).map((exp, idx) => {
+              const expSheen = exp.featured ? 'sheen-gold' : idx === 1 ? 'sheen-silver' : 'sheen-bronze';
+              const dotColor = exp.featured
+                ? 'var(--accent)'
+                : idx === 1
+                  ? 'var(--slate-info)'
+                  : 'var(--accent-warm)';
+              return (
+                <motion.div
+                  key={`${exp.company}-${exp.period}`}
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.3, delay: Math.min(idx * 0.05, 0.25) }}
+                  className="relative"
+                >
+                  {/* Timeline node dot */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[27px] top-5 h-3 w-3 rounded-full border-2 sm:-left-[35px]"
+                    style={{ backgroundColor: dotColor, borderColor: 'var(--bg-canvas)' }}
+                  />
+
+                  <div className={`carbon-panel ${expSheen} sheen-live sheen-d${idx % 6} group px-5 py-4`}>
+                    <div className="flex flex-col justify-between gap-2.5 md:flex-row md:items-center">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {exp.logos && exp.logos.length > 0 && (
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            {exp.logos.map((logo) => (
+                              <div
+                                key={logo.src}
+                                className={`icon-motion flex h-9 items-center justify-center rounded-lg border border-slate-700/90 ${
+                                  logo.lightBg ? 'bg-white p-0.5' : 'bg-[#05080d] px-1.5 py-1'
+                                } ${logo.wide ? 'min-w-[52px] max-w-[74px]' : 'w-9'}`}
+                              >
+                                <img
+                                  src={logo.src}
+                                  alt={logo.alt}
+                                  loading="lazy"
+                                  className={logo.lightBg ? 'h-full w-full object-contain' : 'max-h-6 w-auto max-w-full object-contain'}
+                                />
+                              </div>
+                            ))}
                           </div>
+                        )}
+                        <div className="min-w-0">
+                          <h3 className="truncate text-base font-bold leading-snug text-white sm:text-[17px]">
+                            {exp.role}
+                          </h3>
+                          <div className="truncate text-xs font-medium text-[#26d7c2]">{exp.company}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 font-mono text-[10.5px] text-slate-300">
+                        <span className="rounded-full border border-slate-800 bg-slate-900/60 px-2.5 py-0.5 font-semibold">
+                          {exp.period}
+                        </span>
+                        <span className="text-slate-400">{exp.location}</span>
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-[13.5px]">
+                      {exp.summary}
+                    </p>
+
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {exp.tags.slice(0, exp.featured ? 7 : 5).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md border border-slate-800 bg-[#05080d] px-2 py-0.5 font-mono text-[10px] text-slate-300"
+                          >
+                            {tag}
+                          </span>
                         ))}
                       </div>
-                    )}
-                    <div>
-                      <h3 className="text-xl font-bold text-white">{exp.role}</h3>
-                      <div className="mt-0.5 text-sm font-medium text-[#26d7c2]">{exp.company}</div>
+
+                      {exp.bullets.length > 0 && (
+                        <details className="w-full md:w-auto">
+                          <summary className="cursor-pointer list-none font-mono text-[11px] font-medium text-[#26d7c2] hover:underline">
+                            + Key impact ({exp.bullets.length})
+                          </summary>
+                          <ul className="mt-2 space-y-1.5 border-t border-slate-800/70 pt-2">
+                            {exp.bullets.map((b) => (
+                              <li key={b} className="flex items-start gap-2 text-xs leading-relaxed text-slate-200">
+                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#26d7c2]" />
+                                <span>{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
                     </div>
                   </div>
-                  <div className="text-left font-mono text-xs text-slate-400 sm:text-right">
-                    <div className="text-slate-200">{exp.period}</div>
-                    <div>{exp.location}</div>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-sm leading-relaxed text-slate-300">{exp.summary}</p>
-
-                <ul className="mt-4 space-y-2.5">
-                  {exp.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2.5 text-sm text-slate-200">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#26d7c2]" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {exp.tags.map((tag) => (
-                    <span key={tag} className="border border-slate-800 bg-[#05080d] px-2.5 py-1 font-mono text-[11px] text-slate-300">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -339,18 +414,30 @@ export function ExperienceAndCredentials() {
             </div>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {CREDENTIALS.map((cred) => (
+              {CREDENTIALS.map((cred, cIdx) => {
+                const certSheen =
+                  cred.type === 'Certified'
+                    ? 'sheen-gold'
+                    : cred.type === 'Exam-Ready'
+                      ? 'sheen-platinum'
+                      : 'sheen-silver';
+                return (
                 <a
                   key={cred.title}
                   href={cred.verifyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="carbon-panel group flex flex-col justify-between p-5 transition hover:border-[#26d7c2]/60"
+                  className={`carbon-panel ${certSheen} sheen-live sheen-d${cIdx % 6} group flex flex-col justify-between p-5`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       {cred.badge && (
-                        <img src={cred.badge} alt={cred.title} className="h-12 w-12 object-contain" loading="lazy" />
+                        <img
+                          src={cred.badge}
+                          alt={cred.title}
+                          className="icon-motion h-12 w-12 object-contain"
+                          loading="lazy"
+                        />
                       )}
                       <span
                         className={`border px-2 py-0.5 font-mono text-[10px] uppercase ${
@@ -370,7 +457,8 @@ export function ExperienceAndCredentials() {
                     <ExternalLink className="h-3 w-3 text-slate-500 group-hover:text-[#26d7c2]" />
                   </div>
                 </a>
-              ))}
+                );
+              })}
             </div>
 
             {/* Authentic Unedited Real Photography 2.5s Slideshow Gallery (Zero AI Modification) */}
@@ -384,7 +472,7 @@ export function ExperienceAndCredentials() {
                 <div>
                   <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-300">
                     <Camera className="h-3.5 w-3.5" />
-                    <span>AUTHENTIC FIELD &amp; SPEAKING MOMENTS // AUTO-SLIDE 2.5S · SWIPE OR CLICK</span>
+                    <span>AUTHENTIC FIELD &amp; SPEAKING MOMENTS // AUTO-SLIDE 3S · SWIPE OR CLICK</span>
                   </div>
                   <h3 className="mt-1 text-2xl font-bold text-white">
                     MCIT / DEPI Presentations, Honors &amp; Live Engineering Sessions
@@ -393,7 +481,7 @@ export function ExperienceAndCredentials() {
                 <CarouselAutoControls
                   activeIndex={galleryIdx}
                   total={AUTHENTIC_GALLERY.length}
-                  intervalSec={2.5}
+                  intervalSec={3}
                   autoPlay={galleryAutoPlay}
                   isRunning={galleryRunning}
                   onPrev={() => selectPhoto(galleryIdx - 1, 'prev', true)}
@@ -404,160 +492,227 @@ export function ExperienceAndCredentials() {
                 />
               </div>
 
-              <div className="grid items-stretch gap-5 lg:grid-cols-12">
-                {/* Active Featured Photo Spotlight */}
-                <div className="carbon-panel no-card-hover relative flex flex-col justify-between overflow-hidden lg:col-span-7">
-                  <AutoProgressBar
-                    activeKey={activePhoto.src}
-                    isRunning={galleryRunning}
-                    durationSec={GALLERY_AUTO_MS / 1000}
-                    accentColor="#10b981"
-                    className="absolute left-0 right-0 top-0 z-20"
-                  />
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800 bg-[#05080d]">
+              {/* Balanced Responsive Split Slide (Zero Weird Cropping on Laptop & Mobile) */}
+              <div className="carbon-panel no-card-hover relative overflow-hidden">
+                <AutoProgressBar
+                  activeKey={activePhoto.src}
+                  isRunning={galleryRunning}
+                  durationSec={GALLERY_AUTO_MS / 1000}
+                  accentColor="var(--accent)"
+                  className="absolute left-0 right-0 top-0 z-20"
+                />
+                <div className="grid items-stretch lg:grid-cols-12">
+                  {/* Clean Uncropped Photo Frame */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-slate-800 bg-[#161513] sm:aspect-[16/10] lg:col-span-7 lg:border-b-0 lg:border-r">
+                    {'fit' in activePhoto && activePhoto.fit === 'contain' && (
+                      <img
+                        src={activePhoto.src}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-xl"
+                      />
+                    )}
                     <AnimatePresence mode="wait">
                       <motion.img
                         key={activePhoto.src}
                         src={activePhoto.src}
                         alt={activePhoto.alt}
-                        initial={{ opacity: 0.25, scale: 1.03 }}
+                        initial={{ opacity: 0.25, scale: 1.02 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0.25 }}
                         transition={{ duration: 0.35 }}
-                        className={`h-full w-full object-cover ${activePhoto.pos}`}
+                        className={`relative z-[1] h-full w-full ${
+                          'fit' in activePhoto && activePhoto.fit === 'contain'
+                            ? 'object-contain object-center'
+                            : `object-cover ${activePhoto.pos}`
+                        }`}
                       />
                     </AnimatePresence>
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/90 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
-                      <span className="border border-emerald-400/45 bg-[#05080d]/85 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-emerald-300 backdrop-blur">
-                        {activePhoto.tag}
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-300">
-                        0{galleryIdx + 1} / 0{AUTHENTIC_GALLERY.length} · UNEDITED ORIGINAL
-                      </span>
+                    <span className="photo-overlay-text absolute bottom-3 right-3 z-[2] rounded-full bg-[#161513]/80 px-2.5 py-1 font-mono text-[10px] text-slate-100 backdrop-blur">
+                      0{galleryIdx + 1} / 0{AUTHENTIC_GALLERY.length}
+                    </span>
+                  </div>
+
+                  {/* Clean Dedicated Caption + Compact Thumbnail Matrix */}
+                  <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-5">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={`${activePhoto.src}-meta`}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.22 }}
+                        className="space-y-2.5"
+                      >
+                        <span className="inline-block rounded-full border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-emerald-300">
+                          {activePhoto.tag}
+                        </span>
+                        <h4 className="text-lg font-bold leading-snug text-white sm:text-xl">
+                          {activePhoto.title}
+                        </h4>
+                        <p className="text-sm leading-relaxed text-slate-300">
+                          {activePhoto.caption}
+                        </p>
+                      </motion.div>
+                    </AnimatePresence>
+
+                    <div>
+                      <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                        Select Moment · Swipe or Tap
+                      </div>
+                      <div className="grid grid-cols-6 gap-1.5 lg:grid-cols-3">
+                        {AUTHENTIC_GALLERY.map((photo, idx) => {
+                          const isActive = idx === galleryIdx;
+                          return (
+                            <button
+                              key={photo.src}
+                              type="button"
+                              onClick={() => selectPhoto(idx, idx >= galleryIdx ? 'next' : 'prev', true)}
+                              className={`group relative overflow-hidden rounded-lg border transition ${
+                                isActive
+                                  ? 'border-[#26d7c2] opacity-100 ring-1 ring-[#26d7c2]/60'
+                                  : 'border-slate-800 opacity-60 hover:opacity-100'
+                              }`}
+                              aria-label={`View photo: ${photo.title}`}
+                            >
+                              <div className="aspect-[4/3] w-full overflow-hidden sm:aspect-[16/10]">
+                                <img
+                                  src={photo.src}
+                                  alt={photo.alt}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className={`h-full w-full object-cover ${photo.pos} transition duration-300 group-hover:scale-105`}
+                                />
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-                  <div className="p-5">
-                    <h4 className="text-lg font-bold text-white">{activePhoto.title}</h4>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-300">{activePhoto.caption}</p>
-                  </div>
-                </div>
-
-                {/* Clickable 6-Photo Moment Selector Matrix */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-2">
-                  {AUTHENTIC_GALLERY.map((photo, idx) => {
-                    const isActive = idx === galleryIdx;
-                    return (
-                      <button
-                        key={photo.src}
-                        type="button"
-                        onClick={() => selectPhoto(idx, idx >= galleryIdx ? 'next' : 'prev', true)}
-                        className={`carbon-tile group relative overflow-hidden border text-left transition ${
-                          isActive
-                            ? 'border-[#26d7c2] bg-[#26d7c2]/10 shadow-[0_0_24px_rgba(38,215,194,0.18)]'
-                            : 'border-slate-800 bg-[#05080d]/90 opacity-75 hover:border-slate-600 hover:opacity-100'
-                        }`}
-                      >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden">
-                          <img
-                            src={photo.src}
-                            alt={photo.alt}
-                            loading="lazy"
-                            decoding="async"
-                            className={`h-full w-full object-cover ${photo.pos} transition duration-300 group-hover:scale-105`}
-                          />
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080d]/90 via-transparent to-transparent" />
-                          <span
-                            className={`absolute right-2 top-2 border px-1.5 py-0.5 font-mono text-[9px] font-semibold ${
-                              isActive
-                                ? 'border-[#26d7c2]/70 bg-[#05080d]/90 text-[#26d7c2]'
-                                : 'border-slate-700 bg-[#05080d]/80 text-slate-400'
-                            }`}
-                          >
-                            0{idx + 1}
-                          </span>
-                        </div>
-                        <div className="p-2.5">
-                          <div className="truncate font-mono text-[9.5px] tracking-wider text-emerald-300">
-                            {photo.tag}
-                          </div>
-                          <div className="mt-0.5 truncate text-xs font-semibold text-white">{photo.title}</div>
-                        </div>
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
             </div>
 
-            {/* Verified Verbatim LinkedIn Recommendations */}
-            <div className="mt-12 border-t border-slate-800/80 pt-10">
-              <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            {/* Verified Verbatim LinkedIn Recommendations — Compact 3s Auto-Carousel */}
+            <div
+              ref={recRef}
+              {...recHoverHandlers}
+              {...recTouchHandlers}
+              className="mt-12 touch-pan-y border-t border-slate-800/80 pt-10"
+            >
+              <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                 <div>
                   <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300">
                     <Quote className="h-3.5 w-3.5" />
-                    <span>VERBATIM LINKEDIN RECOMMENDATIONS // 7 RECEIVED</span>
+                    <span>LinkedIn Recommendations · {PEER_ENDORSEMENTS.length} Verified · Auto 3s</span>
                   </div>
                   <h3 className="mt-1 text-2xl font-bold text-white">
-                    What CEOs, Enterprise Architects &amp; Engineering Leaders Say
+                    What Leaders &amp; Architects Say
                   </h3>
                 </div>
-                <a
-                  href={`${PROFILE.linkedinUrl}details/recommendations/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs text-[#26d7c2] hover:underline"
-                >
-                  <span>Verify all 7 on LinkedIn</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {PEER_ENDORSEMENTS.map((rec, idx) => (
+                <div className="flex flex-wrap items-center gap-3">
+                  <CarouselAutoControls
+                    activeIndex={recIdx}
+                    total={PEER_ENDORSEMENTS.length}
+                    intervalSec={3}
+                    autoPlay={recAutoPlay}
+                    isRunning={recRunning}
+                    onPrev={() => selectRec(recIdx - 1, 'prev', true)}
+                    onNext={() => selectRec(recIdx + 1, 'next', true)}
+                    onToggleAutoPlay={toggleRecAutoPlay}
+                    prevAriaLabel="Previous recommendation"
+                    nextAriaLabel="Next recommendation"
+                  />
                   <a
-                    key={rec.name}
-                    href={rec.linkedinUrl}
+                    href={`${PROFILE.linkedinUrl}details/recommendations/`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`carbon-panel group flex flex-col justify-between p-5 transition hover:border-[#26d7c2]/60 ${
-                      idx === 0 ? 'md:col-span-2 lg:col-span-1 border-amber-400/35' : ''
-                    }`}
+                    className="inline-flex items-center gap-1.5 font-mono text-xs text-[#26d7c2] hover:underline"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="border border-[#26d7c2]/35 bg-[#26d7c2]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-[#26d7c2]">
-                          {rec.highlightTag}
+                    <span>Verify all on LinkedIn</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Single Compact Featured Recommendation Card */}
+              <div className="carbon-panel no-card-hover relative overflow-hidden">
+                <AutoProgressBar
+                  activeKey={activeRec.name}
+                  isRunning={recRunning}
+                  durationSec={REC_AUTO_MS / 1000}
+                  accentColor="var(--accent-warm)"
+                  className="absolute left-0 right-0 top-0 z-20"
+                />
+                <AnimatePresence mode="wait">
+                  <motion.a
+                    key={activeRec.name}
+                    href={activeRec.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    initial={{ opacity: 0, x: 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -14 }}
+                    transition={{ duration: 0.25 }}
+                    className="group flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-7"
+                  >
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full border border-[#26d7c2]/35 bg-[#26d7c2]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#26d7c2]">
+                          {activeRec.highlightTag}
                         </span>
-                        <ExternalLink className="h-3.5 w-3.5 text-slate-500 transition group-hover:text-[#26d7c2]" />
+                        <span className="font-mono text-[10px] text-slate-400">
+                          {activeRec.relationship} · {activeRec.date}
+                        </span>
                       </div>
-                      <blockquote className="mt-3 text-xs leading-relaxed text-slate-200 sm:text-[13px]">
-                        &ldquo;{rec.quote}&rdquo;
+                      <blockquote className="text-sm leading-relaxed text-slate-200 sm:text-[15.5px]">
+                        &ldquo;{activeRec.quote}&rdquo;
                       </blockquote>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-3 border-t border-slate-800/80 pt-3">
-                      {rec.avatar && (
-                        <img
-                          src={rec.avatar}
-                          alt={rec.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-[#26d7c2]/45 transition group-hover:ring-[#26d7c2]"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-white group-hover:text-[#26d7c2]">
-                          {rec.name}
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-sky-300">{rec.role}</div>
-                        <div className="mt-1 font-mono text-[10px] text-slate-400">
-                          {rec.relationship} · {rec.date}
+                    <div className="flex shrink-0 items-center gap-3 border-t border-slate-800/80 pt-4 sm:w-64 sm:flex-col sm:items-start sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                      <div className="flex items-center gap-3">
+                        {activeRec.avatar && (
+                          <img
+                            src={activeRec.avatar}
+                            alt={activeRec.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#26d7c2]/45 transition group-hover:ring-[#26d7c2]"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-white group-hover:text-[#26d7c2]">
+                            {activeRec.name}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-sky-300">{activeRec.role}</div>
                         </div>
                       </div>
+                      <span className="ml-auto inline-flex items-center gap-1 font-mono text-[10px] text-slate-400 group-hover:text-[#26d7c2] sm:ml-0">
+                        <span>LinkedIn</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </span>
                     </div>
-                  </a>
-                ))}
+                  </motion.a>
+                </AnimatePresence>
+
+                {/* Minimal Dot Selector */}
+                <div className="flex items-center justify-center gap-1.5 border-t border-slate-800/80 py-2.5">
+                  {PEER_ENDORSEMENTS.map((rec, idx) => (
+                    <button
+                      key={rec.name}
+                      type="button"
+                      onClick={() => selectRec(idx, idx >= recIdx ? 'next' : 'prev', true)}
+                      aria-label={`Read recommendation from ${rec.name}`}
+                      className="h-1.5 rounded-full transition-all"
+                      style={{
+                        width: idx === recIdx ? '24px' : '8px',
+                        backgroundColor: idx === recIdx ? 'var(--accent)' : 'var(--border-strong)'
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>

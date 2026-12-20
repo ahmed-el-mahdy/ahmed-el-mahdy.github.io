@@ -1,27 +1,28 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
         carbon: {
-          950: '#05080d',
-          900: '#0a0f17',
-          850: '#101622',
-          800: '#161b26',
-          700: '#242c3c',
-          600: '#39455c'
+          950: '#161513',
+          900: '#1f1d1a',
+          850: '#25221e',
+          800: '#2b2723',
+          700: '#3f3932',
+          600: '#5a5248'
         },
         telemetry: {
-          teal: '#26d7c2',
-          cyan: '#38bdf8',
-          emerald: '#10b981',
-          amber: '#f5b84b'
+          teal: '#2b5b53',
+          cyan: '#4a6b73',
+          emerald: '#3d6b52',
+          amber: '#b45d36'
         }
       },
       fontFamily: {
-        brand: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        brand: ['"Fraunces"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
       },
       backgroundImage: {

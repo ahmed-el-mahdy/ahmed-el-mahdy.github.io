@@ -2,21 +2,118 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   Warm Limestone & Deep Pine — Human-Friendly Editorial Theme System
+   Light default (follows OS prefers-color-scheme), Dark via html.dark toggle.
+   ============================================================================ */
+
+:root {
+  --bg-canvas: #f6f3ee;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #efebe3;
+  --bg-hover: #e8e2d7;
+  --bg-header: rgba(246, 243, 238, 0.9);
+  --bg-drawer: rgba(255, 253, 249, 0.98);
+  --ink-primary: #1c1917;
+  --ink-secondary: #4a433d;
+  --ink-muted: #6f665d;
+  --border-hairline: rgba(28, 25, 23, 0.11);
+  --border-strong: rgba(28, 25, 23, 0.22);
+  --accent: #2b5b53;
+  --accent-hover: #214841;
+  --accent-soft: rgba(43, 91, 83, 0.09);
+  --accent-border: rgba(43, 91, 83, 0.34);
+  --accent-ink: #f6f3ee;
+  --accent-warm: #b45d36;
+  --accent-warm-soft: rgba(180, 93, 54, 0.1);
+  --accent-warm-border: rgba(180, 93, 54, 0.32);
+  --slate-info: #3d6370;
+  --slate-info-soft: rgba(61, 99, 112, 0.09);
+  --slate-info-border: rgba(61, 99, 112, 0.28);
+  --forest: #2e6649;
+  --forest-soft: rgba(46, 102, 73, 0.1);
+  --forest-border: rgba(46, 102, 73, 0.3);
+  --card-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 10px 28px rgba(28, 25, 23, 0.05);
+  --card-shadow-hover: 0 4px 12px rgba(28, 25, 23, 0.07), 0 18px 40px rgba(28, 25, 23, 0.08);
+  --scrollbar-thumb: #cfc7b9;
+}
+
+html.dark {
+  --bg-canvas: #161513;
+  --bg-surface: #1f1d1a;
+  --bg-subtle: #282521;
+  --bg-hover: #312d28;
+  --bg-header: rgba(22, 21, 19, 0.88);
+  --bg-drawer: rgba(26, 24, 21, 0.98);
+  --ink-primary: #f2eee7;
+  --ink-secondary: #cdc5b9;
+  --ink-muted: #9e9588;
+  --border-hairline: rgba(242, 238, 231, 0.11);
+  --border-strong: rgba(242, 238, 231, 0.22);
+  --accent: #7fb0a3;
+  --accent-hover: #9bc4b9;
+  --accent-soft: rgba(127, 176, 163, 0.13);
+  --accent-border: rgba(127, 176, 163, 0.36);
+  --accent-ink: #161513;
+  --accent-warm: #d99473;
+  --accent-warm-soft: rgba(217, 148, 115, 0.13);
+  --accent-warm-border: rgba(217, 148, 115, 0.34);
+  --slate-info: #93b7c2;
+  --slate-info-soft: rgba(147, 183, 194, 0.12);
+  --slate-info-border: rgba(147, 183, 194, 0.3);
+  --forest: #84b89a;
+  --forest-soft: rgba(132, 184, 154, 0.12);
+  --forest-border: rgba(132, 184, 154, 0.32);
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), 0 14px 36px rgba(0, 0, 0, 0.28);
+  --card-shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.34), 0 22px 46px rgba(0, 0, 0, 0.36);
+  --scrollbar-thumb: #464038;
+}
+
 @layer base {
   html {
-    background-color: #05080d;
-    color: #e6edf7;
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    transition: background-color 280ms ease, color 280ms ease;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
   h1,
   h2,
   h3 {
-    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Fraunces', Georgia, serif;
+    font-variation-settings: 'opsz' 72, 'SOFT' 50;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  /* Fluid 1.250 Major Third editorial scale */
+  main section h2 {
+    font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+    line-height: 1.16;
+  }
+
+  main section h3 {
+    font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+    line-height: 1.28;
+  }
+
+  main p {
+    line-height: 1.68;
   }
 
   .font-mono {
@@ -24,76 +121,87 @@
   }
 
   section[id] {
-    scroll-margin-top: 64px;
+    scroll-margin-top: 72px;
+  }
+
+  /* Balanced, compact breathing room across portfolio sections (reduces scroll length) */
+  main section[id] {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
   }
 
   :focus-visible {
-    outline: 2px solid #26d7c2;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
   ::-webkit-scrollbar {
-    width: 7px;
+    width: 8px;
     height: 6px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #05080d;
+    background: var(--bg-canvas);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #1f2a3d;
-    border-radius: 4px;
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #26d7c2;
+    background: var(--accent);
   }
 }
+
+/* ============================================================================
+   Editorial Card & Tile Surfaces (replaces harsh sharp-corner neon HUD panels)
+   ============================================================================ */
 
 .carbon-panel {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(16, 22, 34, 0.92) 0%, rgba(10, 15, 23, 0.96) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.14);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--card-shadow);
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 320ms ease,
-    box-shadow 320ms ease;
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    background-color 300ms ease,
+    box-shadow 300ms ease;
 }
 
-/* Specular top glass highlight & diagonal sweep reflection on card hover */
+/* Warm frosted-glass top light & diagonal sheen reflection on hover (0% idle CPU) */
 .carbon-panel:not(.no-card-hover)::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    420px circle at 50% 0%,
-    rgba(38, 215, 194, 0.12),
-    rgba(56, 189, 248, 0.04) 42%,
-    transparent 72%
+    360px circle at 50% 0%,
+    var(--accent-soft),
+    transparent 68%
   );
   opacity: 0;
-  transition: opacity 360ms ease;
+  transition: opacity 320ms ease;
   z-index: 1;
 }
 
 .carbon-panel:not(.no-card-hover)::after {
   content: '';
   position: absolute;
-  top: -35%;
+  top: -40%;
   left: -75%;
-  width: 52%;
-  height: 170%;
+  width: 48%;
+  height: 180%;
   pointer-events: none;
   background: linear-gradient(
-    105deg,
+    108deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.03) 34%,
-    rgba(38, 215, 194, 0.14) 50%,
-    rgba(255, 255, 255, 0.04) 66%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.08) 58%,
     transparent 100%
   );
   transform: skewX(-18deg) translateX(0);
@@ -104,13 +212,21 @@
   z-index: 2;
 }
 
+html.dark .carbon-panel:not(.no-card-hover)::after {
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    rgba(242, 238, 231, 0.04) 40%,
+    rgba(127, 176, 163, 0.14) 50%,
+    rgba(242, 238, 231, 0.04) 60%,
+    transparent 100%
+  );
+}
+
 .carbon-panel:not(.no-card-hover):hover {
   transform: translateY(-3px);
-  border-color: rgba(38, 215, 194, 0.42);
-  box-shadow:
-    0 24px 54px rgba(0, 0, 0, 0.55),
-    0 0 28px rgba(38, 215, 194, 0.11),
-    inset 0 1px 0 rgba(38, 215, 194, 0.22);
+  border-color: var(--accent-border);
+  box-shadow: var(--card-shadow-hover);
 }
 
 .carbon-panel:not(.no-card-hover):hover::before {
@@ -119,31 +235,32 @@
 
 .carbon-panel:not(.no-card-hover):hover::after {
   opacity: 1;
-  transform: skewX(-18deg) translateX(340%);
+  transform: skewX(-18deg) translateX(360%);
 }
 
-/* Inner compact tiles (stack tools, sub-cards) subtle sheen + micro-lift */
 .carbon-tile {
   position: relative;
   overflow: hidden;
+  border-radius: 10px;
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 260ms ease,
+    background-color 260ms ease,
     box-shadow 260ms ease;
 }
 
 .carbon-tile::after {
   content: '';
   position: absolute;
-  top: -30%;
+  top: -35%;
   left: -80%;
-  width: 55%;
-  height: 160%;
+  width: 52%;
+  height: 170%;
   pointer-events: none;
   background: linear-gradient(
-    105deg,
+    108deg,
     transparent 0%,
-    rgba(38, 215, 194, 0.16) 50%,
+    rgba(255, 255, 255, 0.28) 50%,
     transparent 100%
   );
   transform: skewX(-18deg) translateX(0);
@@ -153,10 +270,19 @@
     opacity 240ms ease;
 }
 
+html.dark .carbon-tile::after {
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    rgba(127, 176, 163, 0.18) 50%,
+    transparent 100%
+  );
+}
+
 .carbon-tile:hover {
   transform: translateY(-2px);
-  border-color: rgba(38, 215, 194, 0.45);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 14px rgba(38, 215, 194, 0.1);
+  border-color: var(--accent-border);
+  box-shadow: 0 8px 22px rgba(28, 25, 23, 0.1);
 }
 
 .carbon-tile:hover::after {
@@ -164,23 +290,462 @@
   transform: skewX(-18deg) translateX(360%);
 }
 
-.carbon-hairline {
-  border-color: rgba(148, 163, 184, 0.14);
+/* Crisp gentle icon micro-motion inside hovered cards */
+.group:hover .icon-motion {
+  transform: scale(1.1) rotate(-4deg);
 }
 
+.icon-motion {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================================
+   Refined Metallic Reflection Tiers (Gold / Platinum / Silver / Bronze)
+   Hover-triggered CSS light sweep — 0% idle CPU, harmonious in Light & Dark.
+   ============================================================================ */
+
+.sheen-gold,
+.sheen-platinum,
+.sheen-silver,
+.sheen-bronze,
+.cert-gold-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.sheen-gold::after,
+.sheen-platinum::after,
+.sheen-silver::after,
+.sheen-bronze::after,
+.cert-gold-card::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: -80%;
+  width: 50%;
+  height: 180%;
+  pointer-events: none;
+  transform: skewX(-20deg) translateX(0);
+  opacity: 0;
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+  z-index: 2;
+}
+
+.sheen-gold:hover,
+.sheen-platinum:hover,
+.sheen-silver:hover,
+.sheen-bronze:hover,
+.cert-gold-card:hover {
+  transform: translateY(-3px);
+}
+
+.sheen-gold:hover::after,
+.sheen-platinum:hover::after,
+.sheen-silver:hover::after,
+.sheen-bronze:hover::after,
+.cert-gold-card:hover::after {
+  opacity: 1;
+  transform: skewX(-20deg) translateX(360%);
+}
+
+/* Gold — Certified Honors & Flagship Impact */
+.sheen-gold,
+.cert-gold-card {
+  border-color: rgba(188, 138, 42, 0.32) !important;
+}
+.sheen-gold::after,
+.cert-gold-card::after {
+  background: linear-gradient(110deg, transparent 0%, rgba(218, 175, 72, 0.08) 40%, rgba(245, 208, 108, 0.42) 50%, rgba(218, 175, 72, 0.1) 60%, transparent 100%);
+}
+.sheen-gold:hover,
+.cert-gold-card:hover {
+  border-color: rgba(202, 146, 36, 0.72) !important;
+  box-shadow: 0 12px 28px rgba(180, 130, 40, 0.16), 0 0 18px rgba(234, 179, 8, 0.12);
+}
+
+/* Platinum — Principal & Germany Enterprise Milestones */
+.sheen-platinum {
+  border-color: rgba(130, 148, 166, 0.34) !important;
+}
+.sheen-platinum::after {
+  background: linear-gradient(110deg, transparent 0%, rgba(226, 232, 240, 0.12) 38%, rgba(255, 255, 255, 0.5) 50%, rgba(186, 210, 224, 0.18) 62%, transparent 100%);
+}
+.sheen-platinum:hover {
+  border-color: rgba(148, 170, 192, 0.72) !important;
+  box-shadow: 0 12px 30px rgba(100, 116, 139, 0.16), 0 0 20px rgba(226, 232, 240, 0.14);
+}
+
+/* Silver — Programs, Nanodegrees & Production Scale */
+.sheen-silver {
+  border-color: rgba(148, 152, 158, 0.3) !important;
+}
+.sheen-silver::after {
+  background: linear-gradient(110deg, transparent 0%, rgba(190, 196, 204, 0.1) 40%, rgba(235, 239, 244, 0.36) 50%, rgba(190, 196, 204, 0.1) 60%, transparent 100%);
+}
+.sheen-silver:hover {
+  border-color: rgba(148, 163, 184, 0.62) !important;
+  box-shadow: 0 10px 24px rgba(71, 85, 105, 0.14);
+}
+
+/* Bronze — Foundational Craft & Early Milestones */
+.sheen-bronze {
+  border-color: rgba(168, 102, 58, 0.3) !important;
+}
+.sheen-bronze::after {
+  background: linear-gradient(110deg, transparent 0%, rgba(180, 102, 58, 0.08) 40%, rgba(222, 148, 96, 0.38) 50%, rgba(180, 102, 58, 0.1) 60%, transparent 100%);
+}
+.sheen-bronze:hover {
+  border-color: rgba(180, 102, 58, 0.68) !important;
+  box-shadow: 0 10px 24px rgba(168, 102, 58, 0.15);
+}
+
+/* Ambient living shimmer (pure GPU transform sweep — gentle sequential glints) */
+@keyframes metallicAmbientSweep {
+  0%,
+  72% {
+    opacity: 0;
+    transform: skewX(-20deg) translateX(0);
+  }
+  78% {
+    opacity: 0.92;
+  }
+  92% {
+    opacity: 0.85;
+    transform: skewX(-20deg) translateX(380%);
+  }
+  100% {
+    opacity: 0;
+    transform: skewX(-20deg) translateX(380%);
+  }
+}
+
+.sheen-live::after {
+  animation: metallicAmbientSweep 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.sheen-d0::after { animation-delay: 0s; }
+.sheen-d1::after { animation-delay: 1.1s; }
+.sheen-d2::after { animation-delay: 2.2s; }
+.sheen-d3::after { animation-delay: 3.3s; }
+.sheen-d4::after { animation-delay: 4.4s; }
+.sheen-d5::after { animation-delay: 5.5s; }
+
+.carbon-hairline {
+  border-color: var(--border-hairline);
+}
+
+/* Remove harsh AI neon glow & scanlines for calm human-friendly legibility */
 .telemetry-glow {
-  text-shadow: 0 0 24px rgba(38, 215, 194, 0.35);
+  text-shadow: none;
 }
 
 .scanline-overlay {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.015) 0px,
-    rgba(255, 255, 255, 0.015) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  background-image: none;
 }
+
+/* ============================================================================
+   Semantic Theme Token Bridge for ALL inner components (main + modals)
+   Translates legacy hardcoded dark Tailwind utilities cleanly into BOTH
+   Warm Limestone (Light) and Warm Obsidian (Dark), leaving Hero Cinema dark.
+   ============================================================================ */
+
+/* --- Canvas & Surface Backgrounds --- */
+main,
+header.site-header,
+.theme-surface-root {
+  color: var(--ink-primary);
+}
+
+main .bg-\[\#05080d\],
+main .bg-\[\#05080d\]\/20,
+main .bg-\[\#05080d\]\/40,
+main .bg-\[\#05080d\]\/60,
+main .bg-\[\#05080d\]\/70,
+main .bg-\[\#05080d\]\/80,
+main .bg-\[\#05080d\]\/90,
+main .bg-\[\#05080d\]\/95 {
+  background-color: var(--bg-canvas) !important;
+}
+
+main .bg-\[\#05080d\]\/20 {
+  background-color: transparent !important;
+}
+
+main .bg-\[\#0a0f17\],
+main .bg-\[\#0a0f17\]\/60,
+main .bg-\[\#0a0f17\]\/70,
+main .bg-\[\#0a0f17\]\/80,
+main .bg-\[\#0a0f17\]\/90,
+main .bg-\[\#0c121b\],
+main .bg-\[\#0d1420\],
+main .bg-\[\#101622\],
+main .bg-slate-950,
+main .bg-slate-950\/60,
+main .bg-slate-950\/70,
+main .bg-slate-950\/80,
+main .bg-slate-950\/90 {
+  background-color: var(--bg-surface) !important;
+}
+
+main .bg-slate-900,
+main .bg-slate-900\/40,
+main .bg-slate-900\/50,
+main .bg-slate-900\/60,
+main .bg-slate-900\/70,
+main .bg-slate-900\/80,
+main .bg-slate-900\/90,
+main .bg-slate-800,
+main .bg-slate-800\/50,
+main .bg-slate-800\/60,
+main .bg-slate-800\/70,
+main .bg-slate-800\/80 {
+  background-color: var(--bg-subtle) !important;
+}
+
+/* Keep solid dark backdrop only on media/lightbox overlays */
+main .from-\[\#05080d\]\/90,
+main .from-\[\#05080d\]\/95 {
+  --tw-gradient-from: rgba(22, 21, 19, 0.82) var(--tw-gradient-from-position);
+}
+
+/* --- Typography Colors (WCAG AA/AAA in BOTH themes) --- */
+main .text-white,
+main .text-slate-50,
+main .text-slate-100 {
+  color: var(--ink-primary) !important;
+}
+
+/* Keep white text legible when placed inside real photo gradient overlays */
+main .photo-overlay-text,
+main .photo-overlay-text .text-white,
+main .photo-overlay-text .text-slate-200,
+main .photo-overlay-text .text-slate-300 {
+  color: #f6f3ee !important;
+}
+
+main .text-slate-200,
+main .text-slate-300 {
+  color: var(--ink-secondary) !important;
+}
+
+main .text-slate-400,
+main .text-slate-500 {
+  color: var(--ink-muted) !important;
+}
+
+/* --- Borders --- */
+main .border-slate-900,
+main .border-slate-800,
+main .border-slate-800\/60,
+main .border-slate-800\/70,
+main .border-slate-800\/80,
+main .border-slate-800\/90,
+main .border-slate-700,
+main .border-slate-700\/60,
+main .border-slate-700\/70,
+main .border-slate-700\/80,
+main .border-slate-700\/90 {
+  border-color: var(--border-hairline) !important;
+}
+
+main .border-slate-600 {
+  border-color: var(--border-strong) !important;
+}
+
+main .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+main .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-hairline) !important;
+}
+
+/* --- Human-Friendly Accent Remap (replaces neon teal/cyan/emerald/amber) --- */
+main .text-\[\#26d7c2\],
+main .text-teal-300,
+main .text-teal-400 {
+  color: var(--accent) !important;
+}
+
+main .bg-\[\#26d7c2\],
+main .hover\:bg-\[\#5ce5d5\]:hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+main .hover\:bg-\[\#5ce5d5\]:hover {
+  background-color: var(--accent-hover) !important;
+}
+
+main .bg-\[\#26d7c2\] .text-\[\#05080d\],
+main .text-\[\#05080d\] {
+  color: var(--accent-ink) !important;
+}
+
+main .bg-\[\#26d7c2\]\/10,
+main .bg-\[\#26d7c2\]\/15,
+main .bg-\[\#26d7c2\]\/20,
+main .bg-teal-500\/10,
+main .bg-teal-500\/15 {
+  background-color: var(--accent-soft) !important;
+}
+
+main .border-\[\#26d7c2\],
+main .border-\[\#26d7c2\]\/30,
+main .border-\[\#26d7c2\]\/35,
+main .border-\[\#26d7c2\]\/40,
+main .border-\[\#26d7c2\]\/50,
+main .border-\[\#26d7c2\]\/55,
+main .border-\[\#26d7c2\]\/60,
+main .border-teal-500\/30,
+main .border-teal-500\/40,
+main .border-teal-400\/40 {
+  border-color: var(--accent-border) !important;
+}
+
+/* Secondary calm blue-slate (replaces loud sky/cyan) */
+main .text-sky-200,
+main .text-sky-300,
+main .text-sky-400,
+main .text-cyan-200,
+main .text-cyan-300,
+main .text-cyan-400 {
+  color: var(--slate-info) !important;
+}
+
+main .bg-sky-500\/10,
+main .bg-sky-400\/10,
+main .bg-sky-500\/15,
+main .bg-cyan-500\/10,
+main .bg-cyan-500\/15,
+main .bg-cyan-400\/10 {
+  background-color: var(--slate-info-soft) !important;
+}
+
+main .border-sky-400\/30,
+main .border-sky-400\/40,
+main .border-sky-400\/50,
+main .border-sky-500\/30,
+main .border-sky-500\/40,
+main .border-cyan-400\/40,
+main .border-cyan-400\/50,
+main .border-cyan-500\/30,
+main .border-cyan-500\/40 {
+  border-color: var(--slate-info-border) !important;
+}
+
+/* Botanical forest green (replaces neon emerald) */
+main .text-emerald-200,
+main .text-emerald-300,
+main .text-emerald-400 {
+  color: var(--forest) !important;
+}
+
+main .bg-emerald-500\/10,
+main .bg-emerald-500\/15,
+main .bg-emerald-400\/10 {
+  background-color: var(--forest-soft) !important;
+}
+
+main .bg-emerald-400,
+main .bg-emerald-500 {
+  background-color: var(--forest) !important;
+}
+
+main .border-emerald-400\/30,
+main .border-emerald-400\/40,
+main .border-emerald-400\/50,
+main .border-emerald-500\/30,
+main .border-emerald-500\/40 {
+  border-color: var(--forest-border) !important;
+}
+
+/* Warm terracotta clay (replaces neon amber) */
+main .text-amber-200,
+main .text-amber-300,
+main .text-amber-400 {
+  color: var(--accent-warm) !important;
+}
+
+main .bg-amber-500\/10,
+main .bg-amber-500\/15,
+main .bg-amber-400\/10 {
+  background-color: var(--accent-warm-soft) !important;
+}
+
+main .border-amber-400\/30,
+main .border-amber-400\/40,
+main .border-amber-400\/50,
+main .border-amber-500\/30,
+main .border-amber-500\/40 {
+  border-color: var(--accent-warm-border) !important;
+}
+
+/* Hover refinements */
+main .hover\:border-\[\#26d7c2\]:hover,
+main .hover\:border-\[\#26d7c2\]\/60:hover,
+main .hover\:border-\[\#26d7c2\]\/50:hover {
+  border-color: var(--accent) !important;
+}
+
+main .hover\:text-\[\#26d7c2\]:hover {
+  color: var(--accent) !important;
+}
+
+/* Light-mode SVG diagrams inside Mosadad / ActionAI / RepoInfographics */
+html:not(.dark) main svg {
+  filter: none;
+}
+
+html:not(.dark) main svg rect[fill='#05080d'],
+html:not(.dark) main svg rect[fill='#0a0f17'],
+html:not(.dark) main svg rect[fill='#0b111c'],
+html:not(.dark) main svg rect[fill='#0f172a'] {
+  fill: #fffdf9 !important;
+}
+
+html:not(.dark) main svg text[fill='#ffffff'],
+html:not(.dark) main svg text[fill='#f8fafc'],
+html:not(.dark) main svg text[fill='#e2e8f0'],
+html:not(.dark) main svg text[fill='#cbd5e1'] {
+  fill: #1c1917 !important;
+}
+
+html:not(.dark) main svg text[fill='#94a3b8'],
+html:not(.dark) main svg text[fill='#64748b'] {
+  fill: #5c534a !important;
+}
+
+html:not(.dark) main svg text[fill='#26d7c2'],
+html:not(.dark) main svg path[stroke='#26d7c2'],
+html:not(.dark) main svg rect[stroke='#26d7c2'],
+html:not(.dark) main svg line[stroke='#26d7c2'] {
+  stroke: #2b5b53;
+}
+
+html:not(.dark) main svg text[fill='#26d7c2'] {
+  fill: #2b5b53 !important;
+}
+
+/* Subtle rounded corners on pill tags inside content for warmer, friendlier look */
+main .font-mono.text-\[10px\],
+main .font-mono.text-\[11px\] {
+  border-radius: 6px;
+}
+
+/* AI Twin Modal Light/Dark support */
+html:not(.dark) .twin-modal-panel {
+  background-color: var(--bg-surface) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-strong) !important;
+}
+
+/* ============================================================================
+   SVG Flow Animations & Carousel Progress
+   ============================================================================ */
 
 @keyframes svgFlowDash {
   from {
@@ -194,7 +759,7 @@
 @keyframes svgPulseGlow {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.65;
   }
   50% {
     opacity: 1;
@@ -203,16 +768,16 @@
 
 .svg-flow {
   stroke-dasharray: 7 5;
-  animation: svgFlowDash 1.4s linear infinite;
+  animation: svgFlowDash 1.6s linear infinite;
 }
 
 .svg-flow-slow {
   stroke-dasharray: 8 6;
-  animation: svgFlowDash 2.2s linear infinite;
+  animation: svgFlowDash 2.4s linear infinite;
 }
 
 .svg-pulse {
-  animation: svgPulseGlow 2.4s ease-in-out infinite;
+  animation: svgPulseGlow 2.8s ease-in-out infinite;
 }
 
 @keyframes carouselProgressFill {

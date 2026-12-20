@@ -1,6 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useScroll } from 'framer-motion';
-import { ArrowDown, CheckCircle2, ChevronRight, Pause, Play, Volume2, Zap } from 'lucide-react';
+import {
+  Activity,
+  ArrowDown,
+  BadgeCheck,
+  Boxes,
+  CheckCircle2,
+  ChevronRight,
+  Layers,
+  Pause,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  Volume2,
+  Workflow,
+  Zap
+} from 'lucide-react';
+import type { ComponentType } from 'react';
+
+const SCENE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
+  init: Terminal,
+  terraform: Layers,
+  k8s: Boxes,
+  cicd: Workflow,
+  security: ShieldCheck,
+  ai: Sparkles,
+  live: Activity
+};
 import { SCROLL_SCENES } from '../data/profileData';
 import { missionAudio, TechSoundCue } from '../utils/ambientAudio';
 
@@ -382,13 +409,19 @@ export function ScrollWorldCinema({ soundEnabled, onEnableSound }: ScrollWorldCi
                 className="space-y-3 lg:col-span-7"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`border px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider ${
-                      ACCENT_MAP[activeScene.accent]
-                    }`}
-                  >
-                    SCENE {activeScene.index} / 07 · {activeScene.metricBadge}
-                  </span>
+                  {(() => {
+                    const SceneIcon = SCENE_ICONS[activeScene.id] ?? Terminal;
+                    return (
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider ${
+                          ACCENT_MAP[activeScene.accent]
+                        }`}
+                      >
+                        <SceneIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span>SCENE {activeScene.index} / 07 · {activeScene.metricBadge}</span>
+                      </span>
+                    );
+                  })()}
                   <span className="hidden font-mono text-xs text-slate-400 sm:inline">{activeScene.command}</span>
                 </div>
 
@@ -446,8 +479,17 @@ export function ScrollWorldCinema({ soundEnabled, onEnableSound }: ScrollWorldCi
                 className="carbon-panel hidden p-3.5 sm:block lg:col-span-5"
               >
                 <div className="mb-2 flex items-center justify-between border-b border-slate-800 pb-1.5 font-mono text-[10px] uppercase tracking-widest text-slate-400">
-                  <span>TELEMETRY // STAGE {activeScene.index}</span>
-                  <span className="text-emerald-400">● VERIFIED EVIDENCE</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    {(() => {
+                      const SceneIcon = SCENE_ICONS[activeScene.id] ?? Terminal;
+                      return <SceneIcon className="h-3.5 w-3.5 text-[#26d7c2]" />;
+                    })()}
+                    <span>{activeScene.id === 'live' ? 'HTTP/2 200 OK · LIVE' : `STAGE ${activeScene.index}`}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-emerald-400">
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                    <span>VERIFIED EVIDENCE</span>
+                  </span>
                 </div>
                 <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-[#26d7c2]">
                   {activeScene.codeSnippet}
@@ -467,13 +509,14 @@ export function ScrollWorldCinema({ soundEnabled, onEnableSound }: ScrollWorldCi
                 {SCROLL_SCENES.map((scene, idx) => {
                   const passed = idx < activeIndex;
                   const current = idx === activeIndex;
+                  const StepIcon = SCENE_ICONS[scene.id] ?? Terminal;
                   return (
                     <button
                       key={scene.id}
                       type="button"
                       onClick={() => jumpToScene(idx)}
                       aria-label={`Jump to scene ${scene.index}: ${scene.stage}`}
-                      className={`group flex flex-col gap-1 px-1.5 py-1.5 text-left transition sm:px-2 ${
+                      className={`group flex flex-col gap-1 rounded-md px-1.5 py-1.5 text-left transition sm:px-2 ${
                         current
                           ? 'bg-[#26d7c2]/15 text-white'
                           : passed
@@ -482,7 +525,10 @@ export function ScrollWorldCinema({ soundEnabled, onEnableSound }: ScrollWorldCi
                       }`}
                     >
                       <div className="flex items-center justify-between font-mono text-[10px]">
-                        <span>{scene.index}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <StepIcon className={`h-3 w-3 shrink-0 ${current ? 'text-[#26d7c2]' : passed ? 'text-emerald-400' : 'text-slate-500'}`} />
+                          <span>{scene.index}</span>
+                        </span>
                         {passed && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
                       </div>
                       <div className="hidden truncate font-mono text-[10px] font-medium uppercase tracking-wider md:block">

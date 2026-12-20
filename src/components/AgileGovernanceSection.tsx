@@ -6,6 +6,7 @@ import { useAutoCarousel } from '../hooks/useAutoCarousel';
 import { missionAudio } from '../utils/ambientAudio';
 import { AutoProgressBar, CarouselAutoControls } from './CarouselAutoControls';
 import { AgileFlowInfographic } from './PortfolioInfographics';
+import { AgileStepMiniDiagram } from './AgileStepMiniDiagram';
 
 const AGILE_AUTO_MS = 3000;
 
@@ -69,14 +70,14 @@ export function AgileGovernanceSection() {
         {/* Header */}
         <div className="flex flex-col justify-between gap-6 border-b border-slate-800/80 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 border border-amber-400/40 bg-amber-400/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-amber-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-amber-300">
               <Users className="h-3.5 w-3.5" />
-              <span>AGILE LEADERSHIP // BUSINESS VISION TO PRODUCTION EXECUTION</span>
+              <span>Leadership &amp; Alignment</span>
             </div>
             <h2 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
-              <span className="block">Executive Alignment &amp; Daily Standups</span>
-              <span className="mt-1 block text-2xl font-semibold text-[#26d7c2] sm:text-3xl">
-                Jira Epic Ownership &amp; Cross-Team Delivery
+              <span className="block">How Teams Ship Together</span>
+              <span className="mt-1 block text-xl font-medium text-[#26d7c2] sm:text-2xl">
+                From Strategy to Daily Delivery
               </span>
             </h2>
             <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -149,7 +150,7 @@ export function AgileGovernanceSection() {
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[#26d7c2]">
                 <FolderKanban className="h-4 w-4" />
-                <span>INTERACTIVE JIRA DECOMPOSITION // AUTO-SWEEP 3S · EPIC → STORY → SUB-TASK</span>
+                <span>Visual Breakdown · Auto 3s</span>
               </div>
               <h3 className="mt-1 text-2xl font-bold text-white">
                 How I Break Executive Decisions Into Team-Ready Delivery
@@ -216,7 +217,7 @@ export function AgileGovernanceSection() {
                     key={st.key}
                     type="button"
                     onClick={() => handleSelectStory(idx)}
-                    className={`carbon-tile w-full border p-4 text-left transition ${
+                    className={`carbon-tile relative w-full overflow-hidden border p-4 text-left transition ${
                       active
                         ? 'border-[#26d7c2] bg-[#26d7c2]/10 text-white'
                         : 'border-slate-800 bg-[#0a0f17] text-slate-300 hover:border-slate-600'
@@ -228,6 +229,15 @@ export function AgileGovernanceSection() {
                     </div>
                     <div className="mt-1 text-sm font-semibold text-white">{st.title}</div>
                     <div className="mt-1 font-mono text-[11px] text-slate-400">Owner: {st.owner}</div>
+                    {active && (
+                      <AutoProgressBar
+                        activeKey={`${epic.key}-${st.key}`}
+                        isRunning={isRunning}
+                        durationSec={AGILE_AUTO_MS / 1000}
+                        accentColor="var(--accent)"
+                        className="absolute bottom-0 left-0 right-0"
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -248,7 +258,7 @@ export function AgileGovernanceSection() {
                 transition={{ duration: 0.25 }}
                 className="space-y-5"
               >
-                <div className="border-b border-slate-800 pb-4">
+                <div className="border-b border-slate-800 pb-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                     <span className="text-[#26d7c2]">STORY {story.key} // SUB-TASK BREAKDOWN</span>
                     <span className="border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300">
@@ -258,6 +268,14 @@ export function AgileGovernanceSection() {
                   <h4 className="mt-1 text-xl font-bold text-white">{story.title}</h4>
                   <div className="mt-1 font-mono text-xs text-sky-300">Ownership Matrix: {story.owner}</div>
                 </div>
+
+                {/* Visual decomposition flow diagram */}
+                <AgileStepMiniDiagram
+                  epicKey={epic.key}
+                  storyKey={story.key}
+                  subtaskCount={story.subtasks.length}
+                  status={story.status}
+                />
 
                 <div>
                   <div className="mb-2.5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-slate-300">

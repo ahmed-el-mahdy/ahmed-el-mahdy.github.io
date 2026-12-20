@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Eye, Tag } from 'lucide-react';
 
 export const PORTFOLIO_VERSION = {
-  semver: 'v2.0.6',
+  semver: 'v2.0.7',
   release: 'Dec 2026',
-  codename: 'Carbon Mission-Control'
+  codename: 'Warm Editorial'
 } as const;
 
 const SESSION_KEY = 'elmahdy_portfolio_counted_v2';
@@ -79,7 +79,12 @@ export function VersionPill({ compact = false }: { compact?: boolean }) {
   return (
     <span
       title={`Portfolio Release ${PORTFOLIO_VERSION.semver} · ${PORTFOLIO_VERSION.codename} (${PORTFOLIO_VERSION.release})`}
-      className="inline-flex shrink-0 items-center gap-1 border border-[#26d7c2]/35 bg-[#26d7c2]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#26d7c2]"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium tracking-wide"
+      style={{
+        backgroundColor: 'var(--accent-soft)',
+        borderColor: 'var(--accent-border)',
+        color: 'var(--accent)'
+      }}
     >
       <Tag className="h-2.5 w-2.5 shrink-0" />
       <span>{PORTFOLIO_VERSION.semver}</span>
